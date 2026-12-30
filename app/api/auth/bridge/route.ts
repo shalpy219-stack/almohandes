@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createPublicKey, verify as cryptoVerify } from "crypto";
 import {
   SESSION_COOKIE,
   createSessionToken,
@@ -9,131 +7,251 @@ import {
   sessionCookieOptions,
 } from "@/lib/neon/auth";
 import { query } from "@/lib/neon/db";
+import {
+  clearAuthFlowCookieHeaders,
+  extractAuthFlowCookieHeader,
+  extractSessionCookiePairs,
+  normalizeBaseUrl,
+  verifyNeonJwtToken,
+  type NeonIdentity,
+} from "@/lib/neon/oauth-bridge";
 
 // Bridges a Neon Auth (Google) identity into app_users/profiles.
 // Preferred path: the browser returns with a one-time
 // `neon_auth_session_verifier`; we redeem it server-side against Neon Auth
-// together with the challenge cookie stored at flow start, then fetch the
-// Neon JWT with the resulting session cookie and verify it via JWKS.
+// together with all auth-flow cookies stored at flow start, obtain the Neon
+// JWT (from `set-auth-jwt` or `GET /token`), and verify it cryptographically
+// via JWKS (supporting EdDSA/Ed25519 as well as ES*/RS*).
 // Legacy path: client sends a Neon JWT directly.
-async function verifyNeonJwt(token: string): Promise<{ email: string; name?: string } | null> {
-  const [headerB64, payloadB64, signatureB64] = token.split(".");
-  if (!headerB64 || !payloadB64 || !signatureB64) return null;
-  const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8"));
-  const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-  if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
-  const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
-  if (!jwksUrl) return null;
-  const jwks = await (await fetch(jwksUrl)).json();
-  const jwk = (jwks.keys ?? []).find((k: any) => k.kid === header.kid) ?? jwks.keys?.[0];
-  if (!jwk) return null;
-  const key = createPublicKey({ key: jwk, format: "jwk" });
-  const ok = cryptoVerify(
-    "sha256",
-    Buffer.from(`${headerB64}.${payloadB64}`),
-    { key, dsaEncoding: header.alg === "ES256" ? "ieee-p1363" : undefined },
-    Buffer.from(signatureB64, "base64url"),
-  );
-  if (!ok || !payload.email) return null;
-  return { email: payload.email, name: payload.name };
+
+type BridgeFailure = { ok: false; status: number; errorCode: string };
+type BridgeSuccess = { ok: true; identity: NeonIdentity };
+
+function safeOriginFromRequest(request: Request): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) return normalizeBaseUrl(configured);
+  try {
+    return normalizeBaseUrl(new URL(request.url).origin);
+  } catch {
+    return "";
+  }
 }
 
-function cookiePairs(res: Response): string[] {
-  const raw =
-    typeof (res.headers as any).getSetCookie === "function"
-      ? (res.headers as any).getSetCookie()
-      : [res.headers.get("set-cookie")].filter(Boolean);
-  return (raw as string[]).map((c) => c.split(";")[0].trim()).filter((c) => c.includes("="));
+function logBridgeFailure(step: string, status: number, errorCode: string) {
+  console.error("[auth/bridge] step=%s status=%d errorCode=%s", step, status, errorCode);
+}
+
+function failResponse(status: number, errorCode: string) {
+  return NextResponse.json(
+    { error: errorCode, errorCode },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 async function redeemVerifier(
   verifier: string,
-  challengeCookie: string | null,
-): Promise<{ email: string; name?: string } | null> {
-  const base = process.env.NEON_AUTH_BASE_URL;
-  if (!base) {
-    console.error("[auth/bridge] NEON_AUTH_BASE_URL missing");
-    return null;
+  authFlowCookieHeader: string | null,
+  origin: string,
+): Promise<BridgeSuccess | BridgeFailure> {
+  const rawBase = process.env.NEON_AUTH_BASE_URL;
+  if (!rawBase) {
+    logBridgeFailure("config", 500, "neon_auth_not_configured");
+    return { ok: false, status: 500, errorCode: "neon_auth_not_configured" };
   }
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  const headers: Record<string, string> = { Origin: origin };
-  if (challengeCookie) headers.Cookie = challengeCookie;
-  else console.error("[auth/bridge] challenge cookie missing on request");
+  if (!authFlowCookieHeader) {
+    logBridgeFailure("challenge_cookie", 401, "missing_challenge_cookie");
+    return { ok: false, status: 401, errorCode: "missing_challenge_cookie" };
+  }
 
-  const sessionRes = await fetch(
-    `${base}/get-session?neon_auth_session_verifier=${encodeURIComponent(verifier)}`,
-    { headers },
-  );
-  const sessionData = await sessionRes.json().catch(() => ({}));
+  const base = normalizeBaseUrl(rawBase);
+  const requestHeaders: Record<string, string> = {
+    Cookie: authFlowCookieHeader,
+  };
+  if (origin) {
+    requestHeaders.Origin = origin;
+    requestHeaders.Referer = `${origin}/auth/neon-done`;
+  }
+
+  let sessionRes: Response;
+  try {
+    sessionRes = await fetch(
+      `${base}/get-session?neon_auth_session_verifier=${encodeURIComponent(verifier)}`,
+      { headers: requestHeaders, cache: "no-store" },
+    );
+  } catch {
+    logBridgeFailure("get_session", 502, "get_session_network_error");
+    return { ok: false, status: 502, errorCode: "get_session_network_error" };
+  }
+
+  const sessionData = (await sessionRes.json().catch(() => ({}))) as {
+    code?: string;
+    error?: string;
+    user?: { email?: string; name?: string };
+  };
   console.log(
-    "[auth/bridge] get-session status",
+    "[auth/bridge] step=get_session status=%d hasUser=%s",
     sessionRes.status,
-    "keys",
-    Object.keys(sessionData ?? {}),
-    "hasUser",
     Boolean(sessionData?.user?.email),
   );
   if (!sessionRes.ok) {
-    console.error("[auth/bridge] verifier exchange rejected", sessionRes.status, sessionData?.code ?? sessionData?.message ?? "");
-    return null;
+    const safeCode =
+      typeof sessionData?.code === "string" && /^[A-Z0-9_]+$/i.test(sessionData.code)
+        ? sessionData.code.toLowerCase()
+        : "verifier_exchange_rejected";
+    logBridgeFailure("get_session", sessionRes.status, safeCode);
+    return { ok: false, status: 401, errorCode: safeCode };
   }
 
-  // Exchange the Neon session for a JWT and verify it cryptographically.
-  const sessionCookies = cookiePairs(sessionRes);
-  if (sessionCookies.length) {
-    const tokenRes = await fetch(`${base}/token`, {
-      headers: { Origin: origin, Cookie: sessionCookies.join("; ") },
-    });
-    const tokenData = await tokenRes.json().catch(() => ({}));
-    const token = tokenData.token ?? tokenData.data?.token;
-    console.log("[auth/bridge] token fetch status", tokenRes.status, "hasToken", Boolean(token));
-    if (token) {
-      const identity = await verifyNeonJwt(token);
-      if (identity) return identity;
-      console.error("[auth/bridge] JWT verification failed");
+  let token = sessionRes.headers.get("set-auth-jwt")?.trim() ?? "";
+  if (!token) {
+    const sessionCookies = extractSessionCookiePairs(sessionRes.headers);
+    if (!sessionCookies.length) {
+      logBridgeFailure("token_fetch", 401, "missing_session_cookie");
+      return { ok: false, status: 401, errorCode: "missing_session_cookie" };
     }
-  } else {
-    console.error("[auth/bridge] get-session returned no session cookie");
+    const tokenHeaders: Record<string, string> = {
+      Cookie: sessionCookies.join("; "),
+    };
+    if (origin) {
+      tokenHeaders.Origin = origin;
+      tokenHeaders.Referer = `${origin}/auth/neon-done`;
+    }
+    let tokenRes: Response;
+    try {
+      tokenRes = await fetch(`${base}/token`, {
+        headers: tokenHeaders,
+        cache: "no-store",
+      });
+    } catch {
+      logBridgeFailure("token_fetch", 502, "token_fetch_network_error");
+      return { ok: false, status: 502, errorCode: "token_fetch_network_error" };
+    }
+    const tokenData = (await tokenRes.json().catch(() => ({}))) as {
+      token?: string;
+      data?: { token?: string };
+    };
+    token = tokenData.token ?? tokenData.data?.token ?? "";
+    console.log(
+      "[auth/bridge] step=token_fetch status=%d hasToken=%s",
+      tokenRes.status,
+      Boolean(token),
+    );
+    if (!tokenRes.ok || !token) {
+      logBridgeFailure("token_fetch", tokenRes.status, "token_unavailable");
+      return { ok: false, status: 401, errorCode: "token_unavailable" };
+    }
   }
 
-  // The verifier+challenge exchange itself is authenticated by Neon Auth;
-  // fall back to the user it returned.
-  const email = sessionData?.user?.email;
-  if (typeof email === "string" && email.includes("@")) {
-    return { email, name: sessionData.user.name };
+  const verified = await verifyNeonJwtToken(token, {
+    jwksUrl: process.env.NEON_AUTH_JWKS_URL ?? `${base}/.well-known/jwks.json`,
+    issuerBaseUrl: base,
+  });
+  if (!verified.ok) {
+    logBridgeFailure("jwt_verify", 401, verified.errorCode);
+    return { ok: false, status: 401, errorCode: verified.errorCode };
   }
-  console.error("[auth/bridge] no identity from verifier exchange");
-  return null;
+
+  const email = verified.identity.email;
+  const fallbackName =
+    verified.identity.name ??
+    (typeof sessionData?.user?.name === "string" && sessionData.user.name.trim()
+      ? sessionData.user.name.trim()
+      : undefined);
+  return {
+    ok: true,
+    identity: { email, name: fallbackName, sub: verified.identity.sub },
+  };
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
-  let identity: { email: string; name?: string } | null = null;
+  const body = (await request.json().catch(() => ({}))) as {
+    verifier?: unknown;
+    token?: unknown;
+  };
+  const rawCookieHeader = request.headers.get("cookie");
+  const origin = safeOriginFromRequest(request);
+  let result: BridgeSuccess | BridgeFailure;
 
-  if (typeof body.verifier === "string" && body.verifier) {
-    const cookieStore = await cookies();
-    const challenge =
-      cookieStore.get("__Secure-neon-auth.session_challenge") ??
-      cookieStore.get("__Secure-neon-auth.session_challange");
-    const challengeCookie = challenge ? `${challenge.name}=${challenge.value}` : null;
-    identity = await redeemVerifier(body.verifier, challengeCookie);
-  } else if (typeof body.token === "string" && body.token) {
-    identity = await verifyNeonJwt(body.token);
-    if (!identity) console.error("[auth/bridge] legacy JWT rejected");
+  if (typeof body.verifier === "string" && body.verifier.trim()) {
+    const authFlowCookies = extractAuthFlowCookieHeader(rawCookieHeader);
+    console.log(
+      "[auth/bridge] step=start cookieCount=%d cookieNames=%s",
+      authFlowCookies.names.length,
+      authFlowCookies.names.join(",") || "none",
+    );
+    result = await redeemVerifier(body.verifier.trim(), authFlowCookies.header, origin);
+  } else if (typeof body.token === "string" && body.token.trim()) {
+    const issuerBaseUrl = process.env.NEON_AUTH_BASE_URL
+      ? normalizeBaseUrl(process.env.NEON_AUTH_BASE_URL)
+      : undefined;
+    const jwksUrl =
+      process.env.NEON_AUTH_JWKS_URL ??
+      (issuerBaseUrl ? `${issuerBaseUrl}/.well-known/jwks.json` : undefined);
+    const verified = await verifyNeonJwtToken(body.token.trim(), {
+      jwksUrl,
+      issuerBaseUrl,
+    });
+    if (!verified.ok) {
+      logBridgeFailure("legacy_jwt_verify", 401, verified.errorCode);
+      result = { ok: false, status: 401, errorCode: verified.errorCode };
+    } else {
+      result = verified;
+    }
   } else {
-    console.error("[auth/bridge] request without verifier or token");
+    logBridgeFailure("validate_request", 400, "missing_verifier_or_token");
+    return failResponse(400, "missing_verifier_or_token");
   }
 
-  if (!identity) return NextResponse.json({ error: "invalid_token" }, { status: 401 });
-  const existing = await findUserByEmail(identity.email);
-  const user = existing
-    ? { id: existing.id, email: existing.email, phone: existing.phone, role: existing.role }
-    : await createUser({ email: identity.email, fullName: identity.name });
-  if (existing && identity.name) {
-    await query("update profiles set full_name = coalesce(full_name, $2) where id = $1", [user.id, identity.name]);
+  if (!result.ok) {
+    return failResponse(result.status, result.errorCode);
   }
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, createSessionToken(user), sessionCookieOptions());
-  console.log("[auth/bridge] session issued, role", user.role);
-  return NextResponse.json({ success: true, role: user.role });
+
+  const { identity } = result;
+  let user: { id: string; email: string | null; phone: string | null; role: string };
+  try {
+    const existing = await findUserByEmail(identity.email);
+    if (existing) {
+      user = { id: existing.id, email: existing.email, phone: existing.phone, role: existing.role };
+    } else {
+      try {
+        user = await createUser({ email: identity.email, fullName: identity.name });
+      } catch (insertError: unknown) {
+        const pgCode = (insertError as { code?: string } | null)?.code;
+        if (pgCode === "23505") {
+          const raced = await findUserByEmail(identity.email);
+          if (!raced) throw insertError;
+          user = { id: raced.id, email: raced.email, phone: raced.phone, role: raced.role };
+        } else {
+          throw insertError;
+        }
+      }
+    }
+    if (existing && identity.name) {
+      await query(
+        "update profiles set full_name = coalesce(full_name, $2) where id = $1",
+        [user.id, identity.name],
+      );
+    }
+  } catch (dbError: unknown) {
+    const pgCode = (dbError as { code?: string } | null)?.code;
+    const safeCode =
+      typeof pgCode === "string" && /^[A-Z0-9]+$/i.test(pgCode)
+        ? `db_link_${pgCode.toLowerCase()}`
+        : "db_link_failed";
+    logBridgeFailure("db_link", 500, safeCode);
+    return failResponse(500, safeCode);
+  }
+
+  const response = NextResponse.json(
+    { success: true, role: user.role },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+  response.cookies.set(SESSION_COOKIE, createSessionToken(user), sessionCookieOptions());
+  if (typeof body.verifier === "string" && body.verifier.trim()) {
+    for (const clearHeader of clearAuthFlowCookieHeaders(rawCookieHeader)) {
+      response.headers.append("Set-Cookie", clearHeader);
+    }
+  }
+  console.log("[auth/bridge] step=session_issued status=200 role=%s", user.role);
+  return response;
 }
