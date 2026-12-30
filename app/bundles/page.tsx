@@ -1,4 +1,5 @@
-import { Boxes, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Boxes } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { ReadyBundles } from "@/components/ready-bundles";
 import { SiteFooter } from "@/components/site-footer";
@@ -8,20 +9,34 @@ export const dynamic = "force-dynamic";
 
 export default async function BundlesPage() {
   const products = await getProducts();
-  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
+  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "201029503746";
 
   return (
-    <main className="min-h-screen overflow-hidden">
+    <main className="min-h-screen overflow-x-clip">
       <Navbar products={products} />
-      <section className="relative border-b border-white/7 bg-[radial-gradient(circle_at_20%_20%,rgba(255,173,31,.14),transparent_34rem),#04101e]">
-        <div className="site-container py-16 lg:py-20">
-          <p className="flex items-center gap-2 text-sm font-bold text-[#ffad1f]"><Sparkles className="size-4" /> وفر أكثر مع المهندس</p>
-          <h1 className="mt-3 text-4xl font-black text-white sm:text-5xl">الباقات الجاهزة</h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-[#93a7bf]">مجموعة اشتراكات متناسقة في باقة واحدة بسعر أوفر وأسهل في الطلب.</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#1597ff]/20 bg-[#1597ff]/8 px-4 py-2 text-sm text-[#b9dfff]"><Boxes className="size-4" /> اختر الباقة المناسبة واطلبها مباشرة</span>
+
+      <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-[#061222]">
+        <div className="site-container flex flex-wrap items-end justify-between gap-4 py-7 md:py-9">
+          <div>
+            <p className="text-xs font-extrabold text-[#075fa9] dark:text-[#68c4ff]">وفر أكثر مع المهندس</p>
+            <h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">
+              الباقات الجاهزة
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              مجموعات اشتراكات متناسقة بسعر أوفر من الشراء الفردي، جاهزة للطلب الفوري.
+            </p>
+          </div>
+          <Link
+            href="/bundle-builder"
+            className="secondary-action w-fit"
+          >
+            <Boxes className="size-4" aria-hidden="true" />
+            صمم باقتك بنفسك <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
-      <ReadyBundles products={products} phone={phone} />
+
+      <ReadyBundles products={products} phone={phone} hideHeader />
       <SiteFooter />
     </main>
   );

@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, CircleDollarSign, Copy, ImagePlus, LoaderCircle, Send } from "lucide-react";
+import Link from "next/link";
+import { Boxes, Check, CircleDollarSign, Copy, Heart, ImagePlus, LoaderCircle, Send, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCart, useWishlist } from "@/components/commerce-context";
 import type { Product } from "@/types/product";
 import { createPendingOrder, purchaseWithWallet } from "./actions";
-import { AddToCartButton, WishlistButton } from "@/components/product-card";
 
 export function PurchasePanel({ product, cashNumber }: { product: Product; cashNumber: string }) {
+  const { addItem } = useCart();
+  const wishlist = useWishlist();
+  const isSaved = wishlist.has(product.id);
+
+  const [added, setAdded] = useState(false);
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState(String(product.price));
@@ -45,9 +51,16 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
     }
   }, [amount, draftKey, open, phone]);
 
+  function handleAddToCart() {
+    addItem(product);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1400);
+  }
+
   async function copyCashNumber() {
     await navigator.clipboard.writeText(cashNumber);
-    setCopied(true); window.setTimeout(() => setCopied(false), 1800);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -72,18 +85,183 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
   }
 
   async function payFromWallet() {
-    setLoading(true); setNotice("");
-    const result = await purchaseWithWallet(product.slug, walletIdempotencyKey.current); setLoading(false);
+    setLoading(true);
+    setNotice("");
+    const result = await purchaseWithWallet(product.slug, walletIdempotencyKey.current);
+    setLoading(false);
     if (result.needsLogin) return void (window.location.href = `/login?next=/products/${product.slug}`);
     if (result.error) return setNotice(result.error);
     window.location.href = `/order-success?product=${encodeURIComponent(product.name)}&method=wallet`;
   }
 
-  return <div className="mt-9 w-full">
-    <div className="mb-3 flex flex-wrap items-center gap-2"><AddToCartButton product={product} /><WishlistButton productId={product.id} className="purchase-wishlist" /></div>
-    {!open ? <div className="flex flex-wrap gap-2"><Button onClick={() => setOpen(true)} className="h-12 rounded-xl bg-[#ffad1f] px-6 font-black text-[#160d00] hover:bg-[#ffc45b]"><Send className="size-4" /> شراء عبر فودافون كاش</Button><Button onClick={payFromWallet} disabled={loading} variant="outline" className="h-12 rounded-xl px-6 font-black"><CircleDollarSign /> الدفع من المحفظة</Button></div> : <form onSubmit={submit} className="rounded-2xl border border-[#ffad1f]/25 bg-[#ffad1f]/[.045] p-5"><p className="font-black text-white">تأكيد طلب فودافون كاش</p><p className="mt-1 text-sm text-[#98aac1]">حوّل قيمة الاشتراك إلى الرقم التالي، ثم اكتب رقم الهاتف الذي دفعت منه وارفع لقطة التحويل.</p><div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#ffad1f]/25 bg-[#071522] p-4"><div><p className="text-xs text-[#8da2bb]">رقم فودافون كاش للتحويل</p><strong className="mt-1 block text-xlr text-[#ffbd49]" dir="ltr">{cashNumber}</strong></div><Button type="button" variant="outline" onClick={copyCashNumber}>{copied ? <Check className="text-emerald-300" /> : <Copy />}{copied ? "تم النسخ" : "نسخ"}</Button></div><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-sm text-[#aebed2]">رقم الهاتف الذي حوّلت منه<Input required inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="01xxxxxxxxx" className="mt-2 h-11 bg-[#071522]" dir="ltr" /></label><label className="text-sm text-[#aebed2]">المبلغ المدفوع<Input required type="number" min="1" value={amount} onChange={(event) => setAmount(event.target.value)} className="mt-2 h-11 bg-[#071522]" /></label></div><label className="mt-4 block cursor-pointer rounded-xl border border-dashed border-[#1597ff]/30 bg-[#071522]/80 p-4 text-sm text-[#aebed2] transition hover:border-[#1597ff]/60"><span className="flex items-center gap-2 font-bold text-white"><ImagePlus className="size-5 text-[#1597ff]" /> صورة إثبات التحويل</span><span className="mt-1 block text-xs leading-5 text-[#71869f]">JPG أو PNG أو WebP — يتم ضغطها وتحويلها إلى WebP قبل الرفع.</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProof(event.target.files?.[0] ?? null)} className="mt-3 block w-full text-xs file:ml-3 file:rounded-lg file:border-0 file:bg-[#1597ff] file:px-3 file:py-2 file:font-bold file:text-[#061722]" />{proof && <span className="mt-2 block text-xs text-emerald-200">تم اختيار: {proof.name}</span>}</label><p className="mt-3 text-xs leading-5 text-[#71869f]">رقم الهاتف والمبلغ محفوظان تلقائيًا على هذا الجهاز إذا خرجت من الصفحة. لأمانك لا نحفظ صورة التحويل إلا بعد إرسال الطلب.</p><div className="mt-4 flex flex-wrap gap-2"><Button type="submit" disabled={loading} className="h-11 font-black">{loading ? <LoaderCircle className="animate-spin" /> : <Send />} إرسال للتأكيد</Button><Button type="button" variant="outline" className="h-11" onClick={() => setOpen(false)}>إلغاء</Button></div></form>}
-    {notice && <p className="mt-3 rounded-xl border border-[#1597ff]/20 bg-[#1597ff]/8 p-3 text-sm leading-6 text-[#c8e9ff]">{notice}</p>}
-  </div>;
+  return (
+    <div className="mt-7 w-full space-y-3">
+      {/* Primary CTA */}
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        className="keep-white flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-6 text-base font-extrabold text-white shadow-sm transition hover:bg-[#0c79d8]"
+      >
+        {added ? <Check className="size-5" aria-hidden="true" /> : <ShoppingCart className="size-5" aria-hidden="true" />}
+        {added ? "تمت الإضافة إلى السلة ✓" : "أضف إلى السلة"}
+      </button>
+
+      {/* Secondary CTA: Vodafone Cash instant buy */}
+      {!open ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#075fa9] bg-sky-50 px-6 text-sm font-extrabold text-[#075fa9] transition hover:bg-sky-100 dark:border-[#38bdf8] dark:bg-sky-950/50 dark:text-[#7dd3fc] dark:hover:bg-sky-900/50"
+          >
+            <Send className="size-4" aria-hidden="true" />
+            شراء فوري عبر فودافون كاش
+          </button>
+
+          {/* Utility row */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={payFromWallet}
+              disabled={loading}
+              className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
+            >
+              {loading ? <LoaderCircle className="size-4 animate-spin" /> : <CircleDollarSign className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />}
+              الدفع من المحفظة
+            </button>
+
+            <Link
+              href="/bundle-builder"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
+            >
+              <Boxes className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              أضفه إلى باقة
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => wishlist.toggle(product.id)}
+              aria-pressed={isSaved}
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition ${
+                isSaved
+                  ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/50 dark:bg-rose-500/15 dark:text-rose-200"
+                  : "border-slate-300 bg-white text-slate-800 hover:border-rose-300 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-rose-500/40 dark:hover:text-rose-200"
+              }`}
+            >
+              <Heart className="size-4" fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+              {isSaved ? "في المفضلة" : "المفضلة"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <form
+          onSubmit={submit}
+          className="rounded-2xl border border-sky-200 bg-slate-50 p-5 dark:border-sky-500/30 dark:bg-slate-900/80"
+        >
+          <p className="text-base font-extrabold text-slate-900 dark:text-white">
+            تأكيد طلب فودافون كاش
+          </p>
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            حوّل قيمة الاشتراك إلى الرقم التالي، ثم اكتب رقم الهاتف الذي دفعت منه وارفع لقطة التحويل.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#071522]">
+            <div>
+              <p className="text-xs font-bold text-slate-600 dark:text-slate-300">رقم فودافون كاش للتحويل</p>
+              <strong className="mt-1 block text-xl font-black text-slate-900 dark:text-amber-300" dir="ltr">
+                {cashNumber}
+              </strong>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={copyCashNumber}
+              className="border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+            >
+              {copied ? <Check className="size-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="size-4" />}
+              {copied ? "تم النسخ" : "نسخ"}
+            </Button>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              رقم الهاتف الذي حوّلت منه
+              <Input
+                required
+                inputMode="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="01xxxxxxxxx"
+                className="field-surface mt-2 h-11"
+                dir="ltr"
+              />
+            </label>
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              المبلغ المدفوع (جنيه)
+              <Input
+                required
+                type="number"
+                min="1"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                className="field-surface mt-2 h-11"
+              />
+            </label>
+          </div>
+
+          <label className="mt-4 block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-white p-4 text-sm text-slate-700 transition hover:border-[#075fa9] dark:border-slate-600 dark:bg-[#071522] dark:text-slate-200">
+            <span className="flex items-center gap-2 font-extrabold text-slate-900 dark:text-white">
+              <ImagePlus className="size-5 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              صورة إثبات التحويل
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
+              JPG أو PNG أو WebP — يتم ضغطها تلقائيًا قبل الرفع.
+            </span>
+            <input
+              required
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => setProof(event.target.files?.[0] ?? null)}
+              className="mt-3 block w-full text-xs text-slate-700 file:ml-3 file:rounded-lg file:border-0 file:bg-[#075fa9] file:px-3 file:py-2 file:font-bold file:text-white dark:text-slate-200"
+            />
+            {proof && (
+              <span className="mt-2 block text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                تم اختيار: {proof.name}
+              </span>
+            )}
+          </label>
+
+          <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-400">
+            رقم الهاتف والمبلغ محفوظان مؤقتًا على هذا الجهاز. لا نحفظ صورة التحويل إلا بعد إرسال الطلب.
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="keep-white inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8] disabled:opacity-60"
+            >
+              {loading ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
+              إرسال للتأكيد
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+            >
+              إلغاء
+            </button>
+          </div>
+        </form>
+      )}
+
+      {notice && (
+        <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm font-semibold leading-6 text-sky-900 dark:border-sky-500/30 dark:bg-sky-950/60 dark:text-sky-100">
+          {notice}
+        </p>
+      )}
+    </div>
+  );
 }
 
 async function compressPaymentProof(file: File) {

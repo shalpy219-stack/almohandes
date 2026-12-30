@@ -1,6 +1,7 @@
 "use client";
+
 import Link from "next/link";
-import { ArrowLeft, Boxes, Check, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Boxes, Check, Send } from "lucide-react";
 import { ProductMark } from "@/components/product-mark";
 import { getServiceKey } from "@/lib/service-brand";
 import type { Product } from "@/types/product";
@@ -53,55 +54,90 @@ function buildSuggestedBundles(products: Product[]): BundleView[] {
       if (!current || product.price < current.price) cheapestByService.set(key, product);
     });
 
-  return bundleRecipes.map((recipe) => {
-    const plans = recipe.keys.map((key) => cheapestByService.get(key)).filter(Boolean) as Product[];
-    const oldPrice = plans.reduce((sum, plan) => sum + plan.price, 0);
-    return {
-      id: recipe.id,
-      name: recipe.name,
-      description: recipe.description,
-      plans,
-      oldPrice,
-      price: Math.round(oldPrice * (1 - recipe.rate)),
-      badge: recipe.badge,
-    };
-  }).filter((bundle) => bundle.plans.length >= 2);
+  return bundleRecipes
+    .map((recipe) => {
+      const plans = recipe.keys.map((key) => cheapestByService.get(key)).filter(Boolean) as Product[];
+      const oldPrice = plans.reduce((sum, plan) => sum + plan.price, 0);
+      return {
+        id: recipe.id,
+        name: recipe.name,
+        description: recipe.description,
+        plans,
+        oldPrice,
+        price: Math.round(oldPrice * (1 - recipe.rate)),
+        badge: recipe.badge,
+      };
+    })
+    .filter((bundle) => bundle.plans.length >= 2);
 }
 
-export function ReadyBundles({ products, phone }: { products: Product[]; phone: string }) {
+export function ReadyBundles({
+  products,
+  phone,
+  hideHeader = false,
+}: {
+  products: Product[];
+  phone: string;
+  hideHeader?: boolean;
+}) {
   const managedBundles = products.filter((product) => product.category === "Bundles");
   const bundles = buildSuggestedBundles(products);
+  const cleanPhone = (phone || "201029503746").replace(/\D/g, "");
 
   return (
-    <section id="bundles" className="bundle-section tabular-nums relative border-y border-white/7 bg-[#06111f]/72 py-14 md:py-20">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,173,31,.09),transparent_30rem),radial-gradient(circle_at_85%_80%,rgba(21,151,255,.11),transparent_32rem)]" />
-      <div className="site-container relative">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="section-kicker text-[#ffad1f]">وفر أكثر مع المهندس</p>
-            <h2 className="section-title">باقات جاهزة لكل استخدام</h2>
-            <p className="section-copy">اختيارات متناسقة بسعر أوفر، أو صمّم تركيبتك الخاصة لو احتياجك مختلف.</p>
+    <section id="bundles" className="tabular-nums py-10 md:py-12">
+      <div className="site-container">
+        {!hideHeader && (
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="section-kicker text-[#075fa9] dark:text-[#68c4ff]">وفر أكثر مع المهندس</p>
+              <h2 className="section-title">باقات جاهزة لكل استخدام</h2>
+              <p className="section-copy mt-2">
+                اختيارات متناسقة بسعر أوفر، أو صمم تركيبتك الخاصة لو احتياجك مختلف.
+              </p>
+            </div>
+            <Link href="/bundle-builder" className="secondary-action w-fit">
+              صمم باقتك بنفسك <ArrowLeft className="size-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link href="/bundle-builder" className="secondary-action w-fit">
-            صمّم باقتك بنفسك <ArrowLeft className="size-4" />
-          </Link>
-        </div>
+        )}
 
-        <div className="mt-9 grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-3">
           {managedBundles.map((bundle) => {
             const message = encodeURIComponent(`مرحبًا، أرغب في طلب ${bundle.name} بسعر ${bundle.price} جنيه`);
             return (
-              <BundleCard key={bundle.id} bundle={{ id: bundle.id, name: bundle.name, description: bundle.description, plans: [], price: bundle.price, oldPrice: bundle.old_price ?? bundle.price, badge: bundle.type }} href={`https://wa.me/${phone}?text=${message}`} />
+              <BundleCard
+                key={bundle.id}
+                bundle={{
+                  id: bundle.id,
+                  name: bundle.name,
+                  description: bundle.description,
+                  plans: [],
+                  price: bundle.price,
+                  oldPrice: bundle.old_price ?? bundle.price,
+                  badge: bundle.type,
+                }}
+                href={`https://wa.me/${cleanPhone}?text=${message}`}
+              />
             );
           })}
-          {managedBundles.length === 0 && bundles.map((bundle) => {
-            const message = encodeURIComponent([
-              `مرحبًا، أرغب في طلب ${bundle.name}:`,
-              ...bundle.plans.map((plan) => `- ${plan.name} (${plan.type})`),
-              `السعر: ${bundle.price} جنيه`,
-            ].join("\n"));
-            return <BundleCard key={bundle.id} bundle={bundle} href={`https://wa.me/${phone}?text=${message}`} />;
-          })}
+          {managedBundles.length === 0 &&
+            bundles.map((bundle) => {
+              const message = encodeURIComponent(
+                [
+                  `مرحبًا، أرغب في طلب ${bundle.name}:`,
+                  ...bundle.plans.map((plan) => `- ${plan.name} (${plan.type} · ${plan.duration_label})`),
+                  `السعر: ${bundle.price} جنيه`,
+                ].join("\n"),
+              );
+              return (
+                <BundleCard
+                  key={bundle.id}
+                  bundle={bundle}
+                  href={`https://wa.me/${cleanPhone}?text=${message}`}
+                />
+              );
+            })}
         </div>
       </div>
     </section>
@@ -110,35 +146,74 @@ export function ReadyBundles({ products, phone }: { products: Product[]; phone: 
 
 function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
   const { formatPrice } = useCurrency();
+  const savings = Math.max(0, bundle.oldPrice - bundle.price);
+
   return (
-    <article className="bundle-card surface-card interactive-card group relative flex h-full flex-col overflow-hidden rounded-[14px] p-6 text-right hover:border-[#ffad1f]/35">
-      <div className="absolute -left-14 -top-14 size-36 rounded-full bg-[#ffad1f]/9 blur-3xl" />
-      <div className="relative flex items-center justify-between">
-        <span className="grid size-12 place-items-center rounded-2xl border border-[#ffad1f]/20 bg-[#ffad1f]/8 text-[#ffbd49]"><Boxes className="size-6" /></span>
-        <span className="inline-flex items-center gap-1 rounded-lg bg-[#ffad1f]/10 px-3 py-1.5 text-[10px] font-black text-[#ffbd49]"><Sparkles className="size-3" />{bundle.badge}</span>
+    <article className="bundle-card flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 text-right shadow-sm transition hover:-translate-y-0.5 hover:border-[#075fa9]/50 dark:border-slate-800 dark:bg-[#0b1f31]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="grid size-11 place-items-center rounded-xl border border-sky-200 bg-sky-50 text-[#075fa9] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-[#68c4ff]">
+          <Boxes className="size-5" aria-hidden="true" />
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {bundle.plans.length > 0 && (
+            <span className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-extrabold text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
+              {bundle.plans.length} خدمات
+            </span>
+          )}
+          <span className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200">
+            {bundle.badge}
+          </span>
+        </div>
       </div>
-      <h3 className="relative mt-5 text-xl font-black text-white">{bundle.name}</h3>
-      <p className="relative mt-2 min-h-12 max-w-[65ch] text-sm leading-6 text-[#8498b1]">{bundle.description}</p>
+
+      <h3 className="mt-4 text-xl font-black text-slate-900 dark:text-white">{bundle.name}</h3>
+      <p className="mt-2 min-h-11 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        {bundle.description}
+      </p>
 
       {bundle.plans.length > 0 && (
-        <div className="relative mt-5 space-y-2.5">
+        <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
           {bundle.plans.map((plan) => (
-            <div key={plan.id} className="flex items-center gap-2.5 text-sm text-[#bfccdd]">
+            <div key={plan.id} className="flex items-center gap-3 text-sm text-slate-800 dark:text-slate-200">
               <ProductMark category={plan.category} name={plan.name} />
-              <span className="min-w-0 flex-1 truncate">{plan.name}</span>
-              <Check className="size-4 text-[#1597ff]" />
+              <div className="min-w-0 flex-1">
+                <strong className="block truncate font-bold text-slate-900 dark:text-white">
+                  {plan.name}
+                </strong>
+                <small className="text-xs text-slate-600 dark:text-slate-300">
+                  {plan.type} • {plan.duration_label}
+                </small>
+              </div>
+              <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             </div>
           ))}
         </div>
       )}
 
-      <div className="relative mt-auto flex items-end justify-between gap-3 border-t border-white/8 pt-5">
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
         <div>
-          {bundle.oldPrice > bundle.price && <p className="text-xs text-[#657a93] line-through">{formatPrice(bundle.oldPrice)}</p>}
-          <p data-price className="text-2xl font-black text-[#b45309]">{formatPrice(bundle.price)}</p>
+          {savings > 0 && (
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500 line-through dark:text-slate-400">
+                {formatPrice(bundle.oldPrice)}
+              </span>
+              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200">
+                وفر {formatPrice(savings)}
+              </span>
+            </div>
+          )}
+          <p className="text-2xl font-black text-slate-900 dark:text-amber-300">
+            {formatPrice(bundle.price)}
+          </p>
         </div>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="primary-action min-h-11 px-4">
-          اطلبها <Send className="size-4" />
+
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="keep-white inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8]"
+        >
+          اطلب الباقة <Send className="size-4" aria-hidden="true" />
         </a>
       </div>
     </article>

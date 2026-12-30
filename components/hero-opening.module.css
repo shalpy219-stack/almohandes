@@ -27,26 +27,28 @@
 @media(max-width:767px){.stream{padding-bottom:155px}}
 
 /* Framed white + sapphire architecture. */
-.shell{position:relative;padding:16px clamp(16px,3vw,32px) 32px;background:var(--background)}
-.hero{width:min(100%,1280px);min-height:820px;margin:0 auto;padding-top:82px;border:1px solid rgba(12,121,216,.2);border-radius:30px;background:radial-gradient(ellipse 66% 28% at 50% 66%,rgba(12,121,216,.18),transparent 72%),linear-gradient(160deg,#030a18,#071a3b 68%,#08244c);box-shadow:0 24px 70px -24px rgba(7,35,82,.35)}
-.stars{opacity:.96}
-.vignette{background:radial-gradient(ellipse at center,rgba(3,10,24,.08) 0%,rgba(3,10,24,.4) 62%,rgba(3,10,24,.82) 100%)}
-.command{margin-top:62px}
-.eyebrow{color:#b9d8f1}
-.searchWrap{height:62px;padding:6px 7px 6px 18px;gap:12px;border:1px solid rgba(255,255,255,.8);border-radius:15px;background:#fff;color:#0b1220;box-shadow:0 12px 36px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.8);text-align:right}
-.searchButton{display:grid;width:48px;height:48px;flex:none;place-items:center;border:0;border-radius:10px;background:#0c79d8;color:#fff;transition:background-color .16s ease,transform .16s cubic-bezier(.22,1,.36,1)}
-.searchButton:hover{background:#075fa9;transform:translateY(-1px)}
+.shell{position:relative;padding:12px clamp(12px,2.5vw,28px) 16px;background:var(--background)}
+.hero{width:min(100%,1280px);min-height:540px;margin:0 auto;padding:56px 24px 48px;border:1px solid rgba(12,121,216,.24);border-radius:26px;background:radial-gradient(ellipse 68% 36% at 50% 62%,rgba(12,121,216,.22),transparent 72%),linear-gradient(160deg,#030a18,#071a3b 68%,#08244c);box-shadow:0 22px 60px -24px rgba(7,35,82,.42);justify-content:center;gap:28px}
+.stars{opacity:.9}
+.vignette{background:radial-gradient(ellipse at center,rgba(3,10,24,.18) 0%,rgba(3,10,24,.56) 62%,rgba(3,10,24,.86) 100%)}
+.command{margin-top:0}
+.eyebrow{color:#bae6fd;font-size:.84rem;font-weight:700;margin:0 0 14px}
+.searchWrap{height:60px;padding:6px 7px 6px 18px;gap:12px;border:1px solid rgba(255,255,255,.9);border-radius:14px;background:#fff;color:#0f172a;box-shadow:0 14px 36px rgba(0,0,0,.32);text-align:right;margin-top:26px}
+.searchButton{display:grid;width:46px;height:46px;flex:none;place-items:center;border:0;border-radius:10px;background:#075fa9;color:#fff;cursor:pointer;transition:background-color .16s ease,transform .16s cubic-bezier(.22,1,.36,1)}
+.searchButton:hover{background:#0c79d8;transform:translateY(-1px)}
 .searchWrap .searchButton svg{color:#fff}
-.searchWrap input{color:#0b1220}
+.searchWrap input{color:#0f172a}
 .searchWrap input::placeholder{color:#64748b}
-.results{top:69px;border-color:#dce4ee;background:#fff;box-shadow:0 20px 50px rgba(2,6,18,.3)}
-.results a{color:#0b1220}
-.results a:hover{background:#eef7ff}
-.results small{color:#075fa9}
+.results{top:67px;border-color:#cbd5e1;background:#fff;box-shadow:0 20px 50px rgba(2,6,18,.3)}
+.results a{color:#0f172a}
+.results a:hover{background:#f0f9ff}
+.results small{color:#075fa9;font-weight:700}
 .results p{color:#475569}
-.secondary{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
-.secondary:hover{border-color:rgba(104,196,255,.8);background:rgba(255,255,255,.14)}
-@media(max-width:767px){.shell{padding:12px 12px 24px}.hero{min-height:790px;padding-top:68px;border-radius:24px}.command{margin-top:162px}.searchWrap{height:56px;padding:5px 6px 5px 14px}.searchButton{width:44px;height:44px}}
+.primary{background:#075fa9;color:#fff}
+.primary:hover{background:#0c79d8}
+.secondary{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:#fff}
+.secondary:hover{border-color:#7dd3fc;background:rgba(255,255,255,.2)}
+@media(max-width:767px){.shell{padding:10px 12px 14px}.hero{min-height:480px;padding:88px 16px 86px;border-radius:20px;gap:24px}.command{margin-top:0}.searchWrap{height:54px;padding:5px 6px 5px 14px;margin-top:20px}.searchButton{width:44px;height:44px}}
 
 /* Precision dual-ring orbital system. */
 .stream{z-index:5;contain:layout paint;perspective:1000px}

@@ -1,4 +1,4 @@
-import { Boxes, Sparkles } from "lucide-react";
+import { Crown } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { getProducts, getViewer } from "@/lib/data";
@@ -13,21 +13,26 @@ export default async function BundleBuilderPage() {
   );
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-x-clip">
       <Navbar products={products} viewer={viewer} />
-      <section className="site-container pb-10 pt-14 lg:pt-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#1597ff]/10 text-[#1597ff]">
-            <Boxes className="size-7" />
-          </span>
-          <p className="mt-5 text-sm font-bold text-[#1597ff]">أنت تختار، ونحن نوفر</p>
-          <h1 className="mt-2 text-4xl font-black text-white sm:text-5xl">صمّم باقتك بنفسك</h1>
-          <p className="mx-auto mt-5 max-w-2xl leading-8 text-[#95a9c1]">
-            اختر خدمتين أو أكثر، وشاهد الخصم والسعر النهائي فورًا. كلما زاد اختيارك، زاد توفيرك.
-          </p>
+
+      <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-[#061222]">
+        <div className="site-container flex flex-wrap items-center justify-between gap-4 py-7 md:py-8">
+          <div>
+            <p className="text-xs font-extrabold text-[#075fa9] dark:text-[#68c4ff]">
+              أنت تختار، ونحن نوفر
+            </p>
+            <h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">
+              صمم باقتك بنفسك
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              اختر خدمتين أو أكثر وشاهد الخصم والسعر النهائي فورًا. كلما زاد اختيارك زاد توفيرك.
+            </p>
+          </div>
           {viewer.profile?.is_vip && (
-            <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-lg border border-amber-300/25 bg-amber-300/10 px-4 py-2 text-sm text-amber-200">
-              <Sparkles className="size-4" /> خصم VIP إضافي 10٪ مفعّل لحسابك
+            <div className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-extrabold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200">
+              <Crown className="size-4" aria-hidden="true" />
+              خصم VIP إضافي 10٪ مفعّل لحسابك
             </div>
           )}
         </div>
