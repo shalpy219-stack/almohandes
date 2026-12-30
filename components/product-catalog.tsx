@@ -61,7 +61,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
     <div className="tabular-nums">
       <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
             {categories.map((item) => (
               <button
                 key={item}
@@ -98,7 +98,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
               value={sort}
               onChange={(event) => setSort(event.target.value as typeof sort)}
               aria-label="ترتيب المنتجات"
-              className="field-surface h-11 cursor-pointer rounded-lg border px-3 text-sm font-semibold"
+              className="field-surface h-11 min-h-11 shrink-0 cursor-pointer rounded-lg border px-3 py-0 text-sm font-semibold"
             >
               <option value="featured">الأكثر طلبًا</option>
               <option value="low">السعر: الأقل أولًا</option>

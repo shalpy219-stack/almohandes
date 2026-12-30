@@ -37,7 +37,12 @@ export function CartPageClient() {
         </p>
       </div>
 
-      {!cart.items.length ? (
+      {!cart.hydrated ? (
+        <div className="cart-empty-page" aria-busy="true">
+          <ShoppingCart aria-hidden="true" className="opacity-60" />
+          <p className="text-sm font-bold text-slate-600 dark:text-slate-300">جارٍ تحميل السلة...</p>
+        </div>
+      ) : !cart.items.length ? (
         <div className="cart-empty-page">
           <ShoppingCart aria-hidden="true" />
           <h2>سلتك فارغة الآن</h2>

@@ -48,7 +48,7 @@ export default async function RootLayout({
         <Script id="store-preferences" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `window.__AL_MOHANDES_DEFAULT_THEME__=${JSON.stringify(storeSettings.default_theme)};` }} />
         <Script src="/preferences-init.js" strategy="beforeInteractive" />
         {/* OpenNext on Sites does not currently emit the generated CSS link. */}
-        <link rel="stylesheet" href="/site.css" />
+        {!process.env.VERCEL && <link rel="stylesheet" href="/site.css" />}
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
       <body><CurrencyProvider settings={storeSettings}><CommerceProvider><GlobalInteractionMotion />{children}<QuickChatDock settings={storeSettings} /></CommerceProvider></CurrencyProvider></body>

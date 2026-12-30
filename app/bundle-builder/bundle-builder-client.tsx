@@ -118,15 +118,15 @@ export function BundleBuilderClient({
       <div>
         {/* Quick category filters + search */}
         <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31]">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-1.5">
               {categories.map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setCategory(item)}
                   aria-pressed={category === item}
-                  className={`min-h-9 shrink-0 cursor-pointer rounded-lg border px-3 text-xs font-extrabold transition ${
+                  className={`min-h-9 shrink-0 cursor-pointer rounded-lg border px-2.5 text-xs font-extrabold transition ${
                     category === item
                       ? "keep-white border-[#075fa9] bg-[#075fa9] text-white"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#075fa9]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -136,7 +136,7 @@ export function BundleBuilderClient({
                 </button>
               ))}
             </div>
-            <label className="relative block w-full md:w-56">
+            <label className="relative block w-full shrink-0 lg:w-52">
               <Search
                 className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
                 aria-hidden="true"

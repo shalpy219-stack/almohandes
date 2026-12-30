@@ -14,6 +14,7 @@ type CartContextValue = {
   coupon: string;
   couponMessage: string;
   lastAdded: string | null;
+  hydrated: boolean;
   isCartOpen: boolean;
   addItem: (product: CommerceProduct, openDrawer?: boolean) => void;
   removeItem: (productId: string) => void;
@@ -102,7 +103,7 @@ export function CommerceProvider({ children }: { children: React.ReactNode }) {
   const subtotal = useMemo(() => items.reduce((sum, item) => sum + item.product.price * item.quantity, 0), [items]);
   const total = coupon ? Math.max(0, subtotal * .9) : subtotal;
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
-  const cartValue = useMemo<CartContextValue>(() => ({ items, itemCount, subtotal, total, coupon, couponMessage, lastAdded, isCartOpen, addItem, removeItem, setQuantity, clearCart, applyCoupon, openCart: () => { setWishlistOpen(false); setCartOpen(true); }, closeCart: () => setCartOpen(false) }), [items, itemCount, subtotal, total, coupon, couponMessage, lastAdded, isCartOpen, addItem, removeItem, setQuantity, clearCart, applyCoupon]);
+  const cartValue = useMemo<CartContextValue>(() => ({ items, itemCount, subtotal, total, coupon, couponMessage, lastAdded, hydrated, isCartOpen, addItem, removeItem, setQuantity, clearCart, applyCoupon, openCart: () => { setWishlistOpen(false); setCartOpen(true); }, closeCart: () => setCartOpen(false) }), [items, itemCount, subtotal, total, coupon, couponMessage, lastAdded, hydrated, isCartOpen, addItem, removeItem, setQuantity, clearCart, applyCoupon]);
   const toggle = useCallback((productId: string) => setWishlistIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]), []);
   const wishlistValue = useMemo<WishlistContextValue>(() => ({ ids: wishlistIds, isWishlistOpen, toggle, has: (productId) => wishlistIds.includes(productId), openWishlist: () => { setCartOpen(false); setWishlistOpen(true); }, closeWishlist: () => setWishlistOpen(false) }), [wishlistIds, isWishlistOpen, toggle]);
 

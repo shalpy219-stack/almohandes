@@ -180,9 +180,13 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
                 <strong className="block truncate font-bold text-slate-900 dark:text-white">
                   {plan.name}
                 </strong>
-                <small className="text-xs text-slate-600 dark:text-slate-300">
-                  {plan.type} • {plan.duration_label}
-                </small>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span>{plan.type}</span>
+                  <span aria-hidden="true">•</span>
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                    {plan.duration_label}
+                  </span>
+                </div>
               </div>
               <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             </div>

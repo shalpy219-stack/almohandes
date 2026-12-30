@@ -42,7 +42,7 @@
 
 /* Homepage framed-space shell and high-contrast commerce navigation. */
 .commerce-header {
-  --header-bg: rgba(255, 255, 255, 0.96);
+  --header-bg: #ffffff;
   --header-sub-bg: #f1f5f9;
   --header-border: #e2e8f0;
   position: sticky;
@@ -53,12 +53,10 @@
   background: var(--header-bg);
   color: #0f172a;
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 html.dark .commerce-header,
 [data-theme="dark"] .commerce-header {
-  --header-bg: rgba(11, 18, 32, 0.96);
+  --header-bg: #0b1220;
   --header-sub-bg: #0f172a;
   --header-border: #1e293b;
   color: #f1f5f9;
@@ -67,10 +65,9 @@ html.dark .commerce-header,
 html.light .commerce-header,
 html.light:not(.nav-storefront) body:has([data-homepage]) .commerce-header {
   border-color: #e2e8f0 !important;
-  background: rgba(255, 255, 255, 0.96) !important;
+  background: #ffffff !important;
   color: #0f172a !important;
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
-  backdrop-filter: blur(12px);
 }
 html.light .commerce-header .header-primary { background: transparent; }
 html.light .commerce-header .header-secondary { border-color: #e2e8f0; background: #f1f5f9; }
@@ -107,7 +104,7 @@ html.light:not(.nav-storefront) body:has([data-homepage]) .commerce-header .pref
   transform: translateY(-1px);
 }
 .header-account.header-login svg { width: 1rem; height: 1rem; }
-[data-theme="dark"] .commerce-header { border-color: #1e293b !important; background: rgba(11, 18, 32, 0.96) !important; color: #f1f5f9 !important; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32) !important; backdrop-filter: blur(12px); }
+[data-theme="dark"] .commerce-header { border-color: #1e293b !important; background: #0b1220 !important; color: #f1f5f9 !important; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32) !important; }
 [data-theme="dark"] .commerce-header .header-primary { background: transparent !important; }
 [data-theme="dark"] .commerce-header .header-secondary { border-color: #1e293b !important; background: #0f172a !important; }
 [data-theme="dark"] .commerce-header .header-brand,
@@ -407,9 +404,9 @@ html.light section[aria-label="اكتشف اشتراكات المهندس"] { bo
   .light .catalog-toolbar { border-color: #dce4ee !important; background: rgba(255,255,255,.92) !important; box-shadow: 0 12px 34px -18px rgba(15,23,42,.18); }
   .light .catalog-toolbar button { border-color: #dce4ee; background: #fff; color: #475569; }
   .light .catalog-toolbar button:hover { border-color: #8db9dc; color: #075fa9; }
-  .light :where(.catalog-card, .featured-card, .bundle-card) p { color: #475569; }
-  .light :where(.catalog-card, .featured-card, .bundle-card) a[class*="text-white"],
-  .light :where(.catalog-card, .featured-card, .bundle-card) h3 { color: #0b1220 !important; }
+  .light :where(.catalog-card, .featured-card, .bundle-card) a[class*="text-white"]:not(.keep-white),
+  .light :where(.catalog-card, .featured-card, .bundle-card) h3 { color: #0f172a; }
+  .light .bundle-card a.keep-white { color: #ffffff !important; }
   .light :where(.catalog-visual, .featured-visual) { border-color: #dce4ee; }
   .light .catalog-empty { border-color: #c8d5e3; color: #475569; background: rgba(255,255,255,.62); }
   .light .bundle-section { border-color: #dce4ee !important; background: #edf3f9 !important; }
@@ -705,11 +702,23 @@ html.light section[aria-label="اكتشف اشتراكات المهندس"] { bo
   }
 
   .field-surface {
-    min-height: 3rem;
-    border-color: rgba(155, 187, 218, 0.16) !important;
-    background: rgba(3, 15, 28, 0.72) !important;
-    color: #fff !important;
+    min-height: 2.75rem;
+    border-color: rgba(155, 187, 218, 0.24) !important;
+    background: #0b1f31 !important;
+    color: #f8fafc !important;
     transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  select.field-surface {
+    padding-block: 0;
+    line-height: 2.6rem;
+  }
+  select.field-surface option {
+    background: #0f172a;
+    color: #f8fafc;
+  }
+  .light select.field-surface option {
+    background: #ffffff;
+    color: #0f172a;
   }
 
   .field-surface:focus {
