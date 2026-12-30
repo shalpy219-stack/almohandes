@@ -4,6 +4,8 @@ import {
   createSessionToken,
   createUser,
   findUserByEmail,
+  loadUser,
+  normalizeEmail,
   sessionCookieOptions,
 } from "@/lib/neon/auth";
 import { query } from "@/lib/neon/db";
@@ -207,18 +209,19 @@ export async function POST(request: Request) {
   }
 
   const { identity } = result;
+  const normalizedEmail = normalizeEmail(identity.email);
   let user: { id: string; email: string | null; phone: string | null; role: string };
   try {
-    const existing = await findUserByEmail(identity.email);
+    const existing = await findUserByEmail(normalizedEmail);
     if (existing) {
       user = { id: existing.id, email: existing.email, phone: existing.phone, role: existing.role };
     } else {
       try {
-        user = await createUser({ email: identity.email, fullName: identity.name });
+        user = await createUser({ email: normalizedEmail, fullName: identity.name });
       } catch (insertError: unknown) {
         const pgCode = (insertError as { code?: string } | null)?.code;
         if (pgCode === "23505") {
-          const raced = await findUserByEmail(identity.email);
+          const raced = await findUserByEmail(normalizedEmail);
           if (!raced) throw insertError;
           user = { id: raced.id, email: raced.email, phone: raced.phone, role: raced.role };
         } else {
@@ -226,12 +229,24 @@ export async function POST(request: Request) {
         }
       }
     }
-    if (existing && identity.name) {
+    if (existing) {
       await query(
-        "update profiles set full_name = coalesce(full_name, $2) where id = $1",
-        [user.id, identity.name],
+        `update profiles
+            set full_name = coalesce(full_name, $2),
+                email = coalesce(nullif(trim(email), ''), $3),
+                contact_email = coalesce(nullif(trim(contact_email), ''), $3)
+          where id = $1`,
+        [user.id, identity.name ?? null, normalizedEmail],
       );
     }
+    // Always re-read the authoritative DB role after sync before minting the cookie
+    // (never overwrite an existing elevated role or trust Neon Auth's default role).
+    const authoritative = await loadUser(user.id);
+    if (!authoritative) {
+      logBridgeFailure("db_reload", 500, "db_user_missing_after_sync");
+      return failResponse(500, "db_user_missing_after_sync");
+    }
+    user = authoritative;
   } catch (dbError: unknown) {
     const pgCode = (dbError as { code?: string } | null)?.code;
     const safeCode =

@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/neon/auth";
 import { fallbackProducts } from "@/lib/products";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -88,7 +89,7 @@ export async function getAdminData(): Promise<AdminData> {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (viewerProfile?.role !== "admin") {
+    if (!isAdminRole(viewerProfile?.role)) {
       return { authorized: false, demo: false, users: [], products: [], subscriptions: [], tickets: [], orders: [], deposits: [], categories: [], search_terms: [], last_seen_by_user: {}, ...emptyMarketing };
     }
 
@@ -270,7 +271,7 @@ export async function getAuthorizedAdminSessionClient() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profile?.role !== "admin") {
+  if (!isAdminRole(profile?.role)) {
     return null;
   }
 

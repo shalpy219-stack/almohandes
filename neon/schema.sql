@@ -59,6 +59,9 @@ create table public.app_users (
 create unique index app_users_phone_unique
   on public.app_users(phone) where phone is not null;
 
+create unique index app_users_email_lower_unique
+  on public.app_users(lower(trim(email))) where email is not null;
+
 -- ----------------------------------------------------------------------------
 -- التصنيفات والمنتجات
 -- ----------------------------------------------------------------------------

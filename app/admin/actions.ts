@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { normalizeStoreSettings, type StoreSettings } from "@/lib/store-settings";
 import { getAuthorizedAdminClient, getAuthorizedAdminSessionClient } from "@/lib/admin-data";
+import { normalizeRole, updateUserPermissionsAtomic } from "@/lib/neon/auth";
 import { fallbackProducts } from "@/lib/products";
 import { recordAdminAudit, reportServerError } from "@/lib/observability";
 import { cleanText, hasValidImageSignature, isUuid } from "@/lib/security";
@@ -265,14 +266,22 @@ export async function updateUserVip(userId: string, isVip: boolean) {
 }
 
 export async function updateUserRole(userId: string, role: "user" | "admin") {
-  const admin = await getAuthorizedAdminClient();
-  if (!admin) return { error: "غير مصرح" };
-  if (!isUuid(userId) || !["user", "admin"].includes(role)) return { error: "بيانات غير صحيحة" };
-  const { error } = await admin.from("profiles").update({ role }).eq("id", userId);
-  if (error) return { error: error.message };
-  await admin.from("app_users").update({ role }).eq("id", userId);
-  await recordAdminAudit("user.role_update", "profile", userId, { role });
-  revalidatePath("/admin");
+  const viewer = await getAuthorizedAdminSessionClient();
+  if (!viewer) return { error: "غير مصرح" };
+  const {
+    data: { user: actor },
+  } = await viewer.auth.getUser();
+  if (!actor) return { error: "غير مصرح" };
+  const normalizedRole = normalizeRole(role);
+  if (!isUuid(userId) || !normalizedRole) return { error: "بيانات غير صحيحة" };
+  const result = await updateUserPermissionsAtomic({
+    targetUserId: userId,
+    actorUserId: actor.id,
+    role: normalizedRole,
+  });
+  if (!result.ok) return { error: result.error };
+  await recordAdminAudit("user.role_update", "profile", userId, { role: normalizedRole });
+  revalidatePath("/admin", "layout");
   revalidatePath("/dashboard");
   return { success: true };
 }

@@ -15,6 +15,7 @@ import {
   createSessionToken,
   createUser,
   findUserByEmail,
+  isAdminRole,
   loadUser,
   parseSessionToken,
   sessionCookieOptions,
@@ -131,7 +132,7 @@ class QueryBuilder implements PromiseLike<QueryResult> {
     return this.execute().then(onfulfilled, onrejected);
   }
 
-  private isAdmin() { return this.ctx.admin || this.ctx.user?.role === "admin"; }
+  private isAdmin() { return this.ctx.admin || isAdminRole(this.ctx.user?.role); }
 
   private authorize(): string | null {
     if (this.isAdmin()) return null;

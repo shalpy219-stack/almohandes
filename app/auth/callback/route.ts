@@ -5,6 +5,8 @@ import {
   createSessionToken,
   createUser,
   findUserByEmail,
+  loadUser,
+  normalizeEmail,
   sessionCookieOptions,
 } from "@/lib/neon/auth";
 import { query } from "@/lib/neon/db";
@@ -55,13 +57,38 @@ export async function GET(request: NextRequest) {
     const profile = (await profileRes.json()) as { email?: string; name?: string; email_verified?: boolean };
     if (!profile.email || profile.email_verified === false) return fail();
 
-    const existing = await findUserByEmail(profile.email);
-    const user = existing
-      ? { id: existing.id, email: existing.email, phone: existing.phone, role: existing.role }
-      : await createUser({ email: profile.email, fullName: profile.name });
-    if (existing && profile.name) {
-      await query(`update profiles set full_name = coalesce(full_name, $2) where id = $1`, [user.id, profile.name]);
+    const normalizedEmail = normalizeEmail(profile.email);
+    const existing = await findUserByEmail(normalizedEmail);
+    let user: { id: string; email: string | null; phone: string | null; role: string };
+    if (existing) {
+      user = { id: existing.id, email: existing.email, phone: existing.phone, role: existing.role };
+    } else {
+      try {
+        user = await createUser({ email: normalizedEmail, fullName: profile.name });
+      } catch (insertError: unknown) {
+        const pgCode = (insertError as { code?: string } | null)?.code;
+        if (pgCode === "23505") {
+          const raced = await findUserByEmail(normalizedEmail);
+          if (!raced) throw insertError;
+          user = { id: raced.id, email: raced.email, phone: raced.phone, role: raced.role };
+        } else {
+          throw insertError;
+        }
+      }
     }
+    if (existing) {
+      await query(
+        `update profiles
+            set full_name = coalesce(full_name, $2),
+                email = coalesce(nullif(trim(email), ''), $3),
+                contact_email = coalesce(nullif(trim(contact_email), ''), $3)
+          where id = $1`,
+        [user.id, profile.name ?? null, normalizedEmail],
+      );
+    }
+    const authoritative = await loadUser(user.id);
+    if (!authoritative) return fail();
+    user = authoritative;
 
     const cookieStore = await cookies();
     cookieStore.set(SESSION_COOKIE, createSessionToken(user), sessionCookieOptions());

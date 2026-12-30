@@ -270,11 +270,18 @@ async function run() {
 
     const mockAuthModule = {
       ...neonAuth,
-      findUserByEmail: async (email) => users.get(email.toLowerCase()) ?? null,
+      findUserByEmail: async (email) => users.get(email.trim().toLowerCase()) ?? null,
+      loadUser: async (uid) => {
+        for (const u of users.values()) {
+          if (u.id === uid) return { id: u.id, email: u.email, phone: u.phone, role: u.role.trim().toLowerCase() };
+        }
+        return null;
+      },
       createUser: async ({ email, fullName }) => {
+        const normalized = email.trim().toLowerCase();
         const u = {
           id: "00000000-0000-0000-0000-000000000099",
-          email: email.toLowerCase(),
+          email: normalized,
           phone: null,
           password_hash: null,
           role: "user",
@@ -445,7 +452,7 @@ async function run() {
       role: "admin",
     });
 
-    // 4e. Middleware WebCrypto check accepts bridge-issued session cookie
+    // 4e. Middleware WebCrypto check accepts bridge-issued session cookie AND does not bounce stale role="user" on /admin
     const middlewareMod = loadTsModule("lib/supabase/middleware.ts");
     const mkNextReq = (pathname, cookieVal) => ({
       nextUrl: Object.assign(new URL(`https://almohandes-rust.vercel.app${pathname}`), {
@@ -459,6 +466,18 @@ async function run() {
     assert.equal(dashRes.status, 200, "middleware must accept bridge session cookie on /dashboard");
     const adminRes = await middlewareMod.updateSession(mkNextReq("/admin", existingToken));
     assert.equal(adminRes.status, 200, "middleware must accept existing admin bridge cookie on /admin");
+    const promotedStaleRes = await middlewareMod.updateSession(mkNextReq("/admin", bridgeToken));
+    assert.equal(
+      promotedStaleRes.status,
+      200,
+      "middleware must NOT bounce a logged-in user on /admin based on stale cookie role; Node server enforces live DB role",
+    );
+    const unauthAdminRes = await middlewareMod.updateSession(mkNextReq("/admin", undefined));
+    assert.equal(unauthAdminRes.status, 307, "middleware must redirect unauthenticated /admin to /login");
+    assert.equal(
+      unauthAdminRes.headers.get("location"),
+      "https://almohandes-rust.vercel.app/login?next=%2Fadmin",
+    );
 
     // 5. Email/password login continues working for BOTH member and admin with identical cookie attributes
     const issuedCookies = [];

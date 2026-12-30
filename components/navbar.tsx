@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronDown, Clock3, Grid2X2, LayoutDashboard, LogIn, ShieldCheck, UserCircle2, Wallet } from "lucide-react";
+import { isAdminRole } from "@/lib/neon/auth";
 import { getProducts, getViewer } from "@/lib/data";
 import { getStoreSettings } from "@/lib/store-settings";
 import { BrandLogo } from "@/components/brand-logo";
@@ -36,7 +37,7 @@ export async function Navbar({
     getStoreSettings(),
   ]);
 
-  const isAdmin = profile?.role === "admin";
+  const isAdmin = isAdminRole(profile?.role);
   const firstName = profile?.full_name?.split(" ")[0] ?? null;
   const supportLinks = (
     <div className="header-support-links">
