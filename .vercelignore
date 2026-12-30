@@ -1,0 +1,7 @@
+neon-build.log
+neon/*.cjs
+neon/*.py
+node_modules
+.next
+node_modules_bak
+.next_bak

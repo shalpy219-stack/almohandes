@@ -33,7 +33,7 @@ async function postAuth(url: string, body: Record<string, unknown>) {
 }
 
 export function LoginForm({ configured, redirectTo = "/dashboard", initialMessage = "" }: { configured: boolean; redirectTo?: string; initialMessage?: string }) {
-  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const [method, setMethod] = useState<"phone" | "email">("email");
   const [emailMode, setEmailMode] = useState<"login" | "signup">("login");
   const [otpSent, setOtpSent] = useState(false);
   const [phone, setPhone] = useState(""); const [fullName, setFullName] = useState(""); const [contactEmail, setContactEmail] = useState(""); const [otp, setOtp] = useState("");
@@ -41,7 +41,7 @@ export function LoginForm({ configured, redirectTo = "/dashboard", initialMessag
 
   async function signInWithGoogle() {
     setMessage("");
-    if (!configured) return setMessage("أضف مفاتيح Supabase لتفعيل التسجيل.");
+    if (!configured) return setMessage("التسجيل غير متاح حاليًا.");
     setLoading(true);
     const callbackUrl = new URL("/auth/callback", window.location.origin);
     callbackUrl.searchParams.set("next", redirectTo);
@@ -54,7 +54,7 @@ export function LoginForm({ configured, redirectTo = "/dashboard", initialMessag
     });
     if (error) {
       setLoading(false);
-      setMessage("تعذر بدء تسجيل الدخول بحساب Google. تأكد من تفعيل Google داخل Supabase.");
+      setMessage("تعذر بدء تسجيل الدخول بحساب Google. دخول Google غير مفعّل بعد، استخدم البريد وكلمة المرور.");
     }
   }
 
@@ -62,7 +62,7 @@ export function LoginForm({ configured, redirectTo = "/dashboard", initialMessag
     setMessage(""); const normalized = normalizeEgyptPhone(phone);
     if (!/^\+201[0125][0-9]{8}$/.test(normalized)) return setMessage("اكتب رقم موبايل مصري صحيحًا.");
     if (!fullName.trim()) return setMessage("اكتب اسمك الكامل.");
-    if (!configured) return setMessage("أضف مفاتيح Supabase لتفعيل التسجيل.");
+    if (!configured) return setMessage("التسجيل غير متاح حاليًا.");
     setLoading(true); const { ok, result } = await postAuth("/api/auth/send-otp", { phone: normalized, fullName, contactEmail });
     setLoading(false); if (!ok) return setMessage(result.error ?? "تعذر إرسال الرمز.");
     setOtpSent(true); setMessage(`تم إرسال رمز التحقق إلى ${phone}`);
@@ -76,7 +76,7 @@ export function LoginForm({ configured, redirectTo = "/dashboard", initialMessag
   }
 
   async function handleEmail(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setMessage(""); if (!configured) return setMessage("أضف مفاتيح Supabase لتفعيل التسجيل.");
+    event.preventDefault(); setMessage(""); if (!configured) return setMessage("التسجيل غير متاح حاليًا.");
     setLoading(true); const form = new FormData(event.currentTarget); const email = String(form.get("email")); const password = String(form.get("password")); const name = String(form.get("fullName") ?? "");
     const { ok, result } = await postAuth("/api/auth/email", { mode: emailMode, email, password, fullName: name });
     setLoading(false); if (!ok) return setMessage(result.error ?? "تعذر تسجيل الدخول."); if (result.needsEmailConfirmation) return setMessage("تم إنشاء الحساب. راجع بريدك لتأكيده."); window.location.href = redirectTo;

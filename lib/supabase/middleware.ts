@@ -1,59 +1,52 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  isSupabaseConfigured,
-  supabasePublishableKey,
-  supabaseUrl,
-} from "@/lib/supabase/config";
+const SESSION_COOKIE = "almohandes_session";
+
+// Edge-safe session check: verify HMAC signature with WebCrypto and read
+// the role claim. The signing secret mirrors lib/neon/auth.ts.
+async function verifyToken(token: string | undefined): Promise<{ uid: string; role: string } | null> {
+  if (!token) return null;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  const secret =
+    process.env.SESSION_SECRET ??
+    process.env.NEON_AUTH_COOKIE_SECRET ??
+    `almohandes:${process.env.DATABASE_URL ?? "dev-secret"}`;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  const expected = Buffer.from(mac).toString("base64url");
+  if (expected !== sig) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!data.uid || data.exp < Math.floor(Date.now() / 1000)) return null;
+    return { uid: data.uid, role: data.role ?? "user" };
+  } catch {
+    return null;
+  }
+}
 
 export async function updateSession(request: NextRequest) {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.next({ request });
-  }
-
-  let response = NextResponse.next({ request });
-
-  const supabase = createServerClient(supabaseUrl!, supabasePublishableKey!, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
-      },
-    },
-  });
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await verifyToken(request.cookies.get(SESSION_COOKIE)?.value);
   const { pathname } = request.nextUrl;
 
-  if (!user) {
+  if (!session) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (pathname.startsWith("/admin")) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profile?.role !== "admin") {
-      const homeUrl = request.nextUrl.clone();
-      homeUrl.pathname = "/";
-      homeUrl.search = "";
-      return NextResponse.redirect(homeUrl);
-    }
+  if (pathname.startsWith("/admin") && session.role !== "admin") {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return NextResponse.redirect(homeUrl);
   }
 
-  return response;
+  return NextResponse.next({ request });
 }

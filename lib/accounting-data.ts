@@ -97,7 +97,7 @@ export async function getAccountingData(): Promise<AccountingData> {
   ]);
 
   const schemaReady = !manualRevenueResult.error && !expensesResult.error && !suppliersResult.error;
-  const manualRevenues: AccountingRevenue[] = (manualRevenueResult.data ?? []).map((item) => ({
+  const manualRevenues: AccountingRevenue[] = (manualRevenueResult.data ?? []).map((item: any) => ({
     id: item.id,
     description: item.description,
     amount: numberValue(item.amount),
@@ -107,7 +107,7 @@ export async function getAccountingData(): Promise<AccountingData> {
     notes: item.notes,
     source: "manual",
   }));
-  const cashRevenues: AccountingRevenue[] = (cashResult.data ?? []).map((item) => {
+  const cashRevenues: AccountingRevenue[] = (cashResult.data ?? []).map((item: any) => {
     const product = item.products as unknown as { name?: string } | null;
     return {
       id: `cash-${item.id}`,
@@ -120,7 +120,7 @@ export async function getAccountingData(): Promise<AccountingData> {
       source: "cash",
     };
   });
-  const walletRevenues: AccountingRevenue[] = (walletResult.data ?? []).map((item) => ({
+  const walletRevenues: AccountingRevenue[] = (walletResult.data ?? []).map((item: any) => ({
     id: `wallet-${item.id}`,
     description: item.description || "شراء من المحفظة",
     amount: Math.abs(numberValue(item.amount)),
@@ -131,12 +131,12 @@ export async function getAccountingData(): Promise<AccountingData> {
     source: "wallet",
   }));
 
-  const suppliers: AccountingSupplier[] = (suppliersResult.data ?? []).map((item) => ({
+  const suppliers: AccountingSupplier[] = (suppliersResult.data ?? []).map((item: any) => ({
     ...item,
     amount_due: numberValue(item.amount_due),
     payment_status: item.payment_status as AccountingSupplier["payment_status"],
   }));
-  const expenses: AccountingExpense[] = (expensesResult.data ?? []).map((item) => {
+  const expenses: AccountingExpense[] = (expensesResult.data ?? []).map((item: any) => {
     const supplier = item.accounting_suppliers as unknown as { name?: string } | null;
     return {
       id: item.id,

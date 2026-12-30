@@ -44,3 +44,12 @@ next-env.d.ts
 .qa-*.png
 .chrome-qa/
 .edge-qa/
+.openai/
+
+.vercel
+.env*
+
+node_modules_bak/
+.next_bak/
+
+*.log

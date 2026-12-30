@@ -141,10 +141,10 @@ export async function getAdminData(): Promise<AdminData> {
     const lastSeenResult = await admin.from("profiles").select("id, last_seen_at");
     const last_seen_by_user = lastSeenResult.error
       ? Object.fromEntries(profiles.map((profile) => [profile.id, null]))
-      : Object.fromEntries((lastSeenResult.data ?? []).map((profile) => [profile.id, profile.last_seen_at ?? null]));
+      : Object.fromEntries((lastSeenResult.data ?? []).map((profile: any) => [profile.id, profile.last_seen_at ?? null]));
 
     const nameById = new Map(users.map((item) => [item.id, item.full_name ?? item.email]));
-    const subscriptions: AdminSubscription[] = (subscriptionsResult.data ?? []).map((item) => {
+    const subscriptions: AdminSubscription[] = (subscriptionsResult.data ?? []).map((item: any) => {
       const relation = item.products as unknown as { name?: string } | null;
       return {
         id: item.id,
@@ -159,7 +159,7 @@ export async function getAdminData(): Promise<AdminData> {
     });
 
     const userById = new Map(users.map((item) => [item.id, item]));
-    const tickets: AdminSupportTicket[] = (ticketsResult.data ?? []).map((item) => {
+    const tickets: AdminSupportTicket[] = (ticketsResult.data ?? []).map((item: any) => {
       const owner = userById.get(item.user_id);
       return {
         id: item.id,
@@ -178,14 +178,14 @@ export async function getAdminData(): Promise<AdminData> {
       admin.from("pending_orders").select("id, payment_proof_path"),
       admin.from("wallet_deposits").select("id, payment_proof_path"),
     ]);
-    const proofPathByOrder = new Map((proofRows ?? []).map((item) => [item.id, item.payment_proof_path as string | null]));
-    const proofPathByDeposit = new Map((depositProofRows ?? []).map((item) => [item.id, item.payment_proof_path as string | null]));
+    const proofPathByOrder = new Map((proofRows ?? []).map((item: any) => [item.id, item.payment_proof_path as string | null]));
+    const proofPathByDeposit = new Map((depositProofRows ?? []).map((item: any) => [item.id, item.payment_proof_path as string | null]));
     const proofPaths = [...new Set([...proofPathByOrder.values(), ...proofPathByDeposit.values()].filter((path): path is string => Boolean(path)))];
     const signedProofs = proofPaths.length
       ? await admin.storage.from("payment-proofs").createSignedUrls(proofPaths, 60 * 60)
       : { data: [] as { path: string; signedUrl: string }[] };
-    const proofUrlByPath = new Map((signedProofs.data ?? []).map((item) => [item.path, item.signedUrl]));
-    const orders: AdminPendingOrder[] = (ordersResult.data ?? []).map((item) => {
+    const proofUrlByPath = new Map((signedProofs.data ?? []).map((item: any) => [item.path, item.signedUrl]));
+    const orders: AdminPendingOrder[] = (ordersResult.data ?? []).map((item: any) => {
       const owner = userById.get(item.user_id);
       const relation = item.products as unknown as { name?: string } | null;
       const paymentProofPath = proofPathByOrder.get(item.id) ?? null;
@@ -204,7 +204,7 @@ export async function getAdminData(): Promise<AdminData> {
         created_at: item.created_at,
       };
     });
-    const deposits: AdminWalletDeposit[] = (depositsResult.data ?? []).map((item) => {
+    const deposits: AdminWalletDeposit[] = (depositsResult.data ?? []).map((item: any) => {
       const owner = userById.get(item.user_id);
       const paymentProofPath = proofPathByDeposit.get(item.id) ?? null;
       return { id: item.id, user_id: item.user_id, user_name: owner?.full_name ?? owner?.email ?? "مستخدم", user_email: owner?.email ?? "—", amount: Number(item.amount), phone_last4: item.phone_last4, bonus_amount: Number(item.bonus_amount ?? 0), payment_proof_path: paymentProofPath, payment_proof_url: paymentProofPath ? proofUrlByPath.get(paymentProofPath) ?? null : null, status: item.status, created_at: item.created_at };

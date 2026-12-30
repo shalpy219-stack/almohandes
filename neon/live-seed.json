@@ -1,0 +1,647 @@
+{
+  "meta": {
+    "site": "https://almohandes-rust.vercel.app",
+    "extracted_at": "2026-12-29",
+    "method": "public pages only, no login/purchase",
+    "pages_checked": [
+      "/",
+      "/subscriptions",
+      "/categories",
+      "/bundles",
+      "/bundle-builder",
+      "/why-us",
+      "/products/<slug> x22"
+    ],
+    "comparison_with_original_seed": "IDENTICAL: all 22 live products match supabase/migrations/0005_seed_catalogue.sql and supabase/seed.sql exactly in slug, name, description, price, old_price, duration_label, warranty, type. No live-only or missing products. Category counts sum to 22. Security category displays as 'حماية' live vs 'حماية وVPN' in 0006 seed name_ar (display label difference only, or later rename). Bundles category exists in 0006 but has 0 products and is not shown on /categories."
+  },
+  "products": {
+    "source": "/subscriptions + each /products/<slug>",
+    "count": 22,
+    "items": [
+      {
+        "slug": "chatgpt-plus",
+        "name": "ChatGPT Plus",
+        "description": "وصول أسرع وأولوية لأحدث نماذج ChatGPT لمساعدتك في الكتابة والبحث والعمل اليومي.",
+        "price": 349,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "مشترك",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/chatgpt-plus + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "gemini-pro-private",
+        "name": "Gemini Pro",
+        "description": "حساب خاص للاستخدام الاحترافي مع مدة طويلة مناسبة للدراسة والعمل وصناعة المحتوى.",
+        "price": 499,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 548,
+        "duration_label": "سنة ونصف",
+        "warranty": "سنة ونصف",
+        "type": "خاص",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/gemini-pro-private + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "gemini-pro-shared",
+        "name": "Gemini Pro",
+        "description": "اشتراك اقتصادي بمدة طويلة يتيح لك الاستفادة من أدوات Gemini المتقدمة.",
+        "price": 199,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 548,
+        "duration_label": "سنة ونصف",
+        "warranty": "سنة ونصف",
+        "type": "مشترك",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/gemini-pro-shared + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "canva-pro",
+        "name": "Canva Pro",
+        "description": "أدوات تصميم احترافية وقوالب ومكتبة محتوى واسعة للمصممين وصنّاع المحتوى.",
+        "price": 99,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 1095,
+        "duration_label": "3 سنوات",
+        "warranty": "3 سنوات",
+        "type": "رسمي",
+        "category": "Design",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/canva-pro + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "adobe-creative-cloud-month",
+        "name": "Adobe Creative Cloud",
+        "description": "مجموعة تطبيقات Adobe الإبداعية لجهاز واحد، مناسبة للتصميم والمونتاج والإنتاج.",
+        "price": 399,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "جهاز واحد",
+        "category": "Design",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/adobe-creative-cloud-month + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "adobe-creative-cloud-quarter",
+        "name": "Adobe Creative Cloud",
+        "description": "ثلاثة أشهر من تطبيقات Adobe الإبداعية للمشروعات الممتدة وفرق المحتوى.",
+        "price": 999,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 90,
+        "duration_label": "3 شهور",
+        "warranty": "3 شهور",
+        "type": "3 شهور",
+        "category": "Design",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/adobe-creative-cloud-quarter + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "elevenlabs",
+        "name": "ElevenLabs",
+        "description": "إنشاء أصوات واقعية بالذكاء الاصطناعي للتعليق الصوتي والفيديو والبودكاست.",
+        "price": 2800,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "سنة",
+        "warranty": "سنة",
+        "type": "خاص / مشترك",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/elevenlabs + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "envato-elements",
+        "name": "Envato Elements",
+        "description": "مكتبة ضخمة من القوالب والفيديوهات والصور والخطوط والملفات الإبداعية.",
+        "price": 399,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "مشترك",
+        "category": "Assets",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/envato-elements + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "microsoft-365",
+        "name": "Microsoft Office 365",
+        "description": "حساب Office للعمل على Word وExcel وPowerPoint وخدمات Microsoft السحابية.",
+        "price": 99,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "سنة",
+        "warranty": "شهر",
+        "type": "حساب",
+        "category": "Productivity",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/microsoft-365 + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "windows-11-pro",
+        "name": "Windows 11 Pro",
+        "description": "مفتاح أصلي لتفعيل Windows 11 Pro على جهازك بشكل دائم.",
+        "price": 199,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 36500,
+        "duration_label": "مدى الحياة",
+        "warranty": "تفعيل دائم",
+        "type": "مفتاح أصلي",
+        "category": "Software",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/windows-11-pro + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "windows-10-pro",
+        "name": "Windows 10 Pro",
+        "description": "مفتاح أصلي لتفعيل Windows 10 Pro مع تفعيل دائم.",
+        "price": 130,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 36500,
+        "duration_label": "مدى الحياة",
+        "warranty": "تفعيل دائم",
+        "type": "مفتاح أصلي",
+        "category": "Software",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/windows-10-pro + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "ilovepdf",
+        "name": "iLovePDF Premium",
+        "description": "أدوات متقدمة لتحرير وضغط وتحويل ملفات PDF بسرعة ومن أي جهاز.",
+        "price": 99,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "سنة",
+        "warranty": "شهر",
+        "type": "حساب",
+        "category": "Productivity",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/ilovepdf + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "claude-pro",
+        "name": "Claude AI Pro",
+        "description": "حساب خاص للاستفادة من Claude في التحليل والبرمجة والكتابة طويلة السياق.",
+        "price": 999,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "20 يوم",
+        "type": "خاص",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/claude-pro + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "expressvpn",
+        "name": "ExpressVPN",
+        "description": "اتصال خاص وسريع لحماية تصفحك والوصول الآمن من أجهزة متعددة.",
+        "price": 199,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "سنة",
+        "warranty": "90 يوم",
+        "type": "مشترك",
+        "category": "Security",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/expressvpn + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "hma-vpn",
+        "name": "HMA VPN",
+        "description": "خدمة VPN سهلة الاستخدام للتصفح الآمن وتغيير الموقع الافتراضي.",
+        "price": 99,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "فترة تفعيل",
+        "warranty": "20 يوم",
+        "type": "مشترك",
+        "category": "Security",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/hma-vpn + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "notion-education",
+        "name": "Notion Education",
+        "description": "مساحة منظمة للملاحظات والمشروعات والدراسة والعمل الجماعي.",
+        "price": 99,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "12 شهر",
+        "warranty": "شهر",
+        "type": "حساب",
+        "category": "Productivity",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/notion-education + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "grammarly-pro",
+        "name": "Grammarly Pro",
+        "description": "تحسين الكتابة الإنجليزية والتدقيق والأسلوب أثناء العمل والدراسة.",
+        "price": 199,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "مشترك",
+        "category": "Productivity",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/grammarly-pro + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "linkedin-premium",
+        "name": "LinkedIn Business / Career",
+        "description": "مزايا احترافية للبحث عن الوظائف وبناء العلاقات وتطوير المسار المهني.",
+        "price": 250,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 60,
+        "duration_label": "شهرين",
+        "warranty": "شهرين",
+        "type": "تفعيل",
+        "category": "Career",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/linkedin-premium + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "autodesk-all-apps",
+        "name": "Autodesk All Apps",
+        "description": "حزمة Autodesk التعليمية للتصميم الهندسي والعمارة والنمذجة ثلاثية الأبعاد.",
+        "price": 299,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 1095,
+        "duration_label": "3 سنوات",
+        "warranty": "3 سنوات",
+        "type": "تعليمي",
+        "category": "Engineering",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/autodesk-all-apps + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "midjourney",
+        "name": "Midjourney",
+        "description": "الخطة القياسية لتوليد صور إبداعية عالية الجودة بالذكاء الاصطناعي.",
+        "price": 350,
+        "old_price": 400,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "Standard",
+        "category": "AI",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/midjourney + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "invato",
+        "name": "Invato",
+        "description": "اشتراك شهري للوصول إلى أصول وقوالب رقمية لمشروعاتك الإبداعية.",
+        "price": 350,
+        "old_price": 400,
+        "currency": "EGP",
+        "duration_days": 30,
+        "duration_label": "شهر",
+        "warranty": "شهر",
+        "type": "اشتراك",
+        "category": "Assets",
+        "is_vip_membership": false,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/invato + /subscriptions (verified 2026-12-29)"
+      },
+      {
+        "slug": "al-mohandes-vip",
+        "name": "عضوية المهندس VIP",
+        "description": "خصم دائم 10٪ على الاشتراكات، أولوية في الدعم، وعروض خاصة للأعضاء.",
+        "price": 299,
+        "old_price": null,
+        "currency": "EGP",
+        "duration_days": 365,
+        "duration_label": "سنة",
+        "warranty": "طوال مدة العضوية",
+        "type": "VIP",
+        "category": "Membership",
+        "is_vip_membership": true,
+        "image_url": null,
+        "is_featured": null,
+        "activation_label": "تفعيل سريع",
+        "source": "https://almohandes-rust.vercel.app/products/al-mohandes-vip + /subscriptions (verified 2026-12-29)"
+      }
+    ]
+  },
+  "categories": {
+    "source": "/categories (9 visible with counts) + 0006 seed for slug/icon/sort/description; Bundles from 0006 only, not visible live",
+    "count_visible_live": 9,
+    "items": [
+      {
+        "slug": "AI",
+        "name_ar": "ذكاء اصطناعي",
+        "description": "مساعدات الكتابة والصور والصوت بالذكاء الاصطناعي.",
+        "icon_key": "sparkles",
+        "sort_order": 10,
+        "is_featured": true,
+        "live_product_count": 6
+      },
+      {
+        "slug": "Design",
+        "name_ar": "تصميم",
+        "description": "أدوات التصميم والمونتاج وصناعة المحتوى.",
+        "icon_key": "palette",
+        "sort_order": 20,
+        "is_featured": true,
+        "live_product_count": 3
+      },
+      {
+        "slug": "Productivity",
+        "name_ar": "إنتاجية",
+        "description": "برامج الدراسة والعمل وتنظيم الملفات.",
+        "icon_key": "briefcase",
+        "sort_order": 30,
+        "is_featured": true,
+        "live_product_count": 4
+      },
+      {
+        "slug": "Assets",
+        "name_ar": "أصول رقمية",
+        "description": "قوالب وصور وفيديوهات وملفات إبداعية.",
+        "icon_key": "layers",
+        "sort_order": 40,
+        "is_featured": true,
+        "live_product_count": 2
+      },
+      {
+        "slug": "Software",
+        "name_ar": "برامج",
+        "description": "تراخيص البرامج وأنظمة التشغيل.",
+        "icon_key": "monitor",
+        "sort_order": 50,
+        "is_featured": false,
+        "live_product_count": 2
+      },
+      {
+        "slug": "Security",
+        "name_ar": "حماية",
+        "description": "خدمات الخصوصية والاتصال الآمن.",
+        "icon_key": "shield",
+        "sort_order": 60,
+        "is_featured": false,
+        "live_product_count": 2
+      },
+      {
+        "slug": "Career",
+        "name_ar": "وظائف",
+        "description": "أدوات تطوير المسار المهني.",
+        "icon_key": "badge",
+        "sort_order": 70,
+        "is_featured": false,
+        "live_product_count": 1
+      },
+      {
+        "slug": "Engineering",
+        "name_ar": "هندسة",
+        "description": "برامج التصميم والنمذجة الهندسية.",
+        "icon_key": "ruler",
+        "sort_order": 80,
+        "is_featured": false,
+        "live_product_count": 1
+      },
+      {
+        "slug": "Membership",
+        "name_ar": "العضوية",
+        "description": "مزايا وخصومات نادي المهندس.",
+        "icon_key": "crown",
+        "sort_order": 90,
+        "is_featured": false,
+        "live_product_count": 1
+      },
+      {
+        "slug": "Bundles",
+        "name_ar": "الباقات",
+        "description": "مجموعات خدمات بسعر أوفر.",
+        "icon_key": "boxes",
+        "sort_order": 100,
+        "is_featured": true,
+        "live_product_count": 0
+      }
+    ]
+  },
+  "bundles": {
+    "source": "/bundles live (names/descriptions/members/badges); prices derived from components/ready-bundles.tsx recipes applied to live prices (not shown in static crawl); no managed Bundles-category products live, suggested bundles are shown",
+    "items": [
+      {
+        "id": "ai-starter",
+        "name": "باقة الذكاء الاصطناعي",
+        "description": "للكتابة والبحث وصناعة المحتوى بسرعة أكبر.",
+        "badge": "الأكثر طلبًا",
+        "discount_rate": 0.1,
+        "member_slugs": [
+          "chatgpt-plus",
+          "gemini-pro-shared",
+          "grammarly-pro"
+        ],
+        "old_price_egp": 747,
+        "price_egp_derived": 672
+      },
+      {
+        "id": "creator",
+        "name": "باقة المصمم",
+        "description": "كل ما تحتاجه للتصميم والمونتاج والأصول الإبداعية.",
+        "badge": "لصنّاع المحتوى",
+        "discount_rate": 0.12,
+        "member_slugs": [
+          "canva-pro",
+          "adobe-creative-cloud-month",
+          "envato-elements"
+        ],
+        "old_price_egp": 897,
+        "price_egp_derived": 789
+      },
+      {
+        "id": "productivity",
+        "name": "باقة العمل والدراسة",
+        "description": "نظّم ملفاتك ومشروعاتك وأنجز مهامك اليومية.",
+        "badge": "قيمة ممتازة",
+        "discount_rate": 0.1,
+        "member_slugs": [
+          "microsoft-365",
+          "notion-education",
+          "ilovepdf"
+        ],
+        "old_price_egp": 297,
+        "price_egp_derived": 267
+      }
+    ],
+    "bundle_builder_tiers": {
+      "source": "/bundle-builder live",
+      "2_services": "5%",
+      "3_services": "10%",
+      "4_plus_services": "15%",
+      "eligible_products": 21,
+      "note": "VIP membership excluded from bundle-builder"
+    }
+  },
+  "offers": {
+    "source": "/ homepage + /subscriptions live",
+    "items": [
+      {
+        "title": "نادي المهندس VIP",
+        "text": "خصم 10٪ على كل اشتراك. عضوية سنوية تمنحك سعرًا أفضل، أولوية في الدعم، وعروضًا خاصة طوال مدة العضوية.",
+        "image": "https://almohandes-rust.vercel.app/vip-showcase.webp"
+      },
+      {
+        "title": "Midjourney / Invato sale",
+        "text": "350 جنيه بدل 400 جنيه (old_price) for both",
+        "slugs": [
+          "midjourney",
+          "invato"
+        ]
+      },
+      {
+        "title": "Hero offers",
+        "text": "No hero-offer banners visible in public crawl; hero_offers table contents unknown"
+      }
+    ]
+  },
+  "trust_metrics": {
+    "source": "/ and /why-us static crawl 2026-12-29",
+    "displayed_in_crawl": {
+      "happy_customers": "0+",
+      "completed_subscriptions": "0+",
+      "rating": "0.0 ★",
+      "reviews": "250+"
+    },
+    "note": "Zeros are almost certainly animated counters starting at 0 in static crawl, not real values. Code/migration defaults (0007/lib/data.ts): customer_base=700, rating_base_average=4.8, rating_base_count=250, subscription fallback=1000. Real live site_settings values cannot be confirmed without the animated render or DB access.",
+    "benefits": [
+      {
+        "title": "تفعيل سريع",
+        "description": "متابعة شخصية حتى استلام وتفعيل اشتراكك."
+      },
+      {
+        "title": "دعم فني متواصل",
+        "description": "نحن معك قبل الشراء وبعده لحل أي مشكلة."
+      },
+      {
+        "title": "ضمان واضح",
+        "description": "مدة الضمان مكتوبة قبل الشراء بدون أي مفاجآت."
+      },
+      {
+        "title": "باقات موفرة",
+        "description": "اجمع خدماتك المفضلة ووفر حتى 15٪ فورًا."
+      }
+    ]
+  },
+  "featured": {
+    "source": "/ homepage",
+    "note": "'الاشتراكات المميزة' section exists but no product cards in static crawl; is_featured/featured_rank per product unknown. Code fallback if none featured: first 6 non-Bundles products (chatgpt-plus, gemini-pro-private, gemini-pro-shared, canva-pro, adobe-creative-cloud-month, adobe-creative-cloud-quarter)."
+  },
+  "store_settings": {
+    "source": "NOT visible in public page text crawl; values below are defaults from supabase/migrations/0017_store_settings.sql + lib/store-settings.ts, unverified against live DB",
+    "whatsapp_url_default": "https://wa.me/201029503746",
+    "telegram_url_default": "https://t.me/almohandes_store",
+    "working_hours_default": "من 10 صباحاً حتى 2 فجراً — بتوقيت القاهرة، يومياً",
+    "default_currency": "EGP",
+    "vodafone_cash": "not shown on any public page checked; payment numbers, if any, appear only in checkout/login flow which was not entered"
+  },
+  "not_recoverable_from_public_site": [
+    "customers/profiles (auth users, names, phones, emails, VIP status, roles)",
+    "orders and order items, references, statuses",
+    "subscriptions (who bought what, start/end dates, access_details)",
+    "wallets: balances, wallet_deposits, wallet_transactions",
+    "payment proofs (payment_proofs / storage bucket files)",
+    "support tickets and messages",
+    "product_reviews (published reviews not visible in crawl; rating base only)",
+    "trust_media images (testimonial/payment screenshots) - none visible in crawl",
+    "hero_offers rows and their storage images",
+    "product image_url/image_storage_path, sales_count, available_slots, is_available=false hidden products, is_featured/featured_rank",
+    "site_settings/store_settings actual live values (only defaults known)",
+    "search_events, subscription_requests, slot_waitlist, accounting records",
+    "any product/category/bundle deleted or hidden (is_available=false) before extraction"
+  ]
+}

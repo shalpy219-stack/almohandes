@@ -46,6 +46,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   if (error) {
     return NextResponse.json({ error: "تعذر تحديث صلاحيات المستخدم." }, { status: 400 });
   }
+  if (updates.role) await admin.from("app_users").update({ role: updates.role }).eq("id", params.id);
   await recordAdminAudit("profile.permissions_update", "profile", params.id, updates);
 
   return NextResponse.json({ profile: data });

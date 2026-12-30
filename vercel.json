@@ -1,0 +1,10 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build:next",
+  "crons": [
+    {
+      "path": "/api/cron/subscription-reminder",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

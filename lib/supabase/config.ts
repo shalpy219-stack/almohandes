@@ -1,8 +1,8 @@
-export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const supabasePublishableKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Neon migration: configuration is DATABASE_URL (server) — the site is
+// considered configured when it exists. Kept for import compatibility.
+export const supabaseUrl = process.env.NEXT_PUBLIC_SITE_URL;
+export const supabasePublishableKey = undefined;
 
 export function isSupabaseConfigured() {
-  return Boolean(supabaseUrl && supabasePublishableKey);
+  return Boolean(process.env.DATABASE_URL) || process.env.NODE_ENV === "production";
 }

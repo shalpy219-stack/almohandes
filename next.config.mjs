@@ -1,4 +1,4 @@
-/** @type {import('next').NextConfig} */
+﻿/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
@@ -18,7 +18,7 @@ const nextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "connect-src 'self' https://*.neonauth.c-9.eu-central-1.aws.neon.tech https://*.aws.neon.tech https://*.supabase.co wss://*.supabase.co",
       "upgrade-insecure-requests",
     ].join("; ");
     return [{ source: "/(.*)", headers: [

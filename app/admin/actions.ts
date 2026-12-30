@@ -264,6 +264,19 @@ export async function updateUserVip(userId: string, isVip: boolean) {
   return { success: true };
 }
 
+export async function updateUserRole(userId: string, role: "user" | "admin") {
+  const admin = await getAuthorizedAdminClient();
+  if (!admin) return { error: "غير مصرح" };
+  if (!isUuid(userId) || !["user", "admin"].includes(role)) return { error: "بيانات غير صحيحة" };
+  const { error } = await admin.from("profiles").update({ role }).eq("id", userId);
+  if (error) return { error: error.message };
+  await admin.from("app_users").update({ role }).eq("id", userId);
+  await recordAdminAudit("user.role_update", "profile", userId, { role });
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
 export async function updateSupportTicket(
   ticketId: string,
   status: "open" | "in_progress" | "closed",
@@ -405,7 +418,7 @@ export async function updateSiteSettings(input: { customer_base: number; rating_
     const { data: products } = await admin.from("products").select("id, category");
     const counts = new Map<string, number>();
     for (const item of subscriptions ?? []) counts.set(item.product_id, (counts.get(item.product_id) ?? 0) + 1);
-    const ranked = (products ?? []).filter((item) => item.category !== "Bundles").sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)).slice(0, 6);
+    const ranked = (products ?? []).filter((item: any) => item.category !== "Bundles").sort((a: any, b: any) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)).slice(0, 6);
     await admin.from("products").update({ is_featured: false }).neq("category", "Bundles");
     for (const [index, product] of ranked.entries()) await admin.from("products").update({ is_featured: true, featured_rank: index }).eq("id", product.id);
   }

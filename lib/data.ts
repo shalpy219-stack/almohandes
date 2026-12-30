@@ -232,6 +232,6 @@ export async function getWalletData(userId: string) {
       supabase.from("profiles").select("wallet_balance").eq("id", userId).maybeSingle(),
       supabase.from("wallet_deposits").select("id, amount, bonus_amount, phone_last4, status, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(8),
     ]);
-    return { balance: Number(profileResult.data?.wallet_balance ?? 0), deposits: (depositsResult.data ?? []).map((item) => ({ ...item, amount: Number(item.amount), bonus_amount: Number(item.bonus_amount) })) as WalletDeposit[] };
+    return { balance: Number(profileResult.data?.wallet_balance ?? 0), deposits: (depositsResult.data ?? []).map((item: any) => ({ ...item, amount: Number(item.amount), bonus_amount: Number(item.bonus_amount) })) as WalletDeposit[] };
   } catch { return { balance: 0, deposits: [] as WalletDeposit[] }; }
 }

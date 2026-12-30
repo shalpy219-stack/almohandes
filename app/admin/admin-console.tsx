@@ -52,7 +52,7 @@ import {
   seedCatalogue as seedCatalogueAction,
   updateSupportTicket as updateSupportTicketAction,
   updateSubscription as updateSubscriptionAction,
-  updateUserVip,
+  updateUserRole, updateUserVip,
   upsertCategory as upsertCategoryAction,
   upsertProduct,
   uploadProductImage,
@@ -298,6 +298,23 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
       setNotice(nextValue ? "تم تفعيل عضوية VIP." : "تم إيقاف عضوية VIP.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر تحديث العضوية");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+
+  async function toggleRole(userId: string, nextRole: "user" | "admin") {
+    setLoading(true);
+    try {
+      if (!initialData.demo) {
+        const result = await updateUserRole(userId, nextRole);
+        if (result.error) throw new Error(result.error);
+      }
+      setUsers((current) => current.map((user) => user.id === userId ? { ...user, role: nextRole } : user));
+      setNotice(nextRole === "admin" ? "تمت ترقية الحساب إلى أدمن." : "تم إلغاء صلاحية الأدمن.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر تحديث الصلاحية");
     } finally {
       setLoading(false);
     }
@@ -791,7 +808,7 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
                   <TableCell dir="ltr" className="text-right">{user.phone ?? "—"}</TableCell>
                   <TableCell dir="ltr" className="text-right">{user.email}</TableCell>
                   <TableCell><span className="rounded-full bg-[#1597ff]/10 px-3 py-1 text-xs font-bold text-[#67bcff]">{subscriptions.filter((item) => item.user_id === user.id && item.status === "active").length}</span></TableCell>
-                  <TableCell><span className="rounded-full bg-white/6 px-3 py-1 text-xs">{user.role}</span></TableCell>
+                  <TableCell><div className="flex items-center gap-2"><span className="rounded-full bg-white/6 px-3 py-1 text-xs">{user.role === "admin" ? "أدمن" : "عضو"}</span><button type="button" disabled={loading} onClick={() => toggleRole(user.id, user.role === "admin" ? "user" : "admin")} className="rounded-full bg-[#1597ff]/10 px-3 py-1.5 text-xs font-bold text-[#67bcff]">{user.role === "admin" ? "إلغاء الأدمن" : "اجعله أدمن"}</button></div></TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2"><button
                       type="button"

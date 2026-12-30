@@ -1,19 +1,9 @@
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createShimClient } from "@/lib/neon/shim";
 
+// Service-role equivalent over Neon: unrestricted, server-only code paths.
 export function createAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secret =
-    process.env.SUPABASE_SECRET_KEY ??
-    process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !secret) {
-    throw new Error("Supabase server credentials are not configured.");
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not configured.");
   }
-
-  return createSupabaseClient(url, secret, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
+  return createShimClient({ user: null, admin: true });
 }

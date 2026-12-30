@@ -18,7 +18,7 @@ export async function saveServiceDirectory(input: unknown) {
     }
     const { data: products, error: productError } = await admin.from("products").select("id");
     if (productError) return { error: "تعذر التحقق من الاشتراكات. حاول مرة أخرى." };
-    const ids = new Set((products ?? []).map((p) => p.id));
+    const ids = new Set((products ?? []).map((p: any) => p.id));
     if (directory.groups.some((g) => g.sections.some((s) => s.productIds.some((id) => !ids.has(id))))) return { error: "يوجد اشتراك تم حذفه. حدّث الصفحة وأعد اختيار الاشتراكات." };
     const { data, error } = await admin.from("site_settings").update({ service_directory: directory, updated_at: new Date().toISOString() }).eq("id", "main").select("id").maybeSingle();
     if (error || !data) return { error: "تعذر حفظ المجموعات. تأكد من تفعيل تحديث قاعدة البيانات ثم حاول مجددًا." };
