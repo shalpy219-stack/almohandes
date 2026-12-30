@@ -38,7 +38,7 @@ const brands: ServiceBrand[] = [
   { key: "invato", name: "Invato", color: "#82B440", icon: siEnvato },
   { key: "microsoft", name: "Microsoft 365", color: "#F25022", glyph: "▦" },
   { key: "windows", name: "Windows", color: "#00A4EF", glyph: "⊞" },
-  { key: "ilovepdf", name: "iLovePDF", color: "#E5322D", glyph: "PDF" },
+  { key: "ilovepdf", name: "iLovePDF", color: "#FF6B6B", glyph: "PDF" },
   { key: "notion", name: "Notion", color: "#FFFFFF", icon: siNotion },
   { key: "grammarly", name: "Grammarly", color: "#15C39A", icon: siGrammarly },
   { key: "expressvpn", name: "ExpressVPN", color: "#DA3940", icon: siExpressvpn },

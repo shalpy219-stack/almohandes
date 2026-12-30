@@ -203,9 +203,11 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
               {bundle.plans.length} خدمات
             </span>
           )}
-          <span className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200">
-            {bundle.badge}
-          </span>
+          {bundle.badge && !(bundle.plans.length > 0 && /خدمات/.test(bundle.badge)) && (
+            <span className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200">
+              {bundle.badge}
+            </span>
+          )}
         </div>
       </div>
 
