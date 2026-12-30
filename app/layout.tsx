@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Alexandria, IBM_Plex_Sans_Arabic, IBM_Plex_Sans } from "next/font/google";
 import { GlobalInteractionMotion } from "@/components/global-interaction-motion";
@@ -11,6 +11,12 @@ import "./globals.css";
 const alexandria = Alexandria({ weight: ["600", "700", "800"], subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
 const ibmArabic = IBM_Plex_Sans_Arabic({ weight: ["400", "500", "600", "700"], subsets: ["arabic"], variable: "--font-ibm-arabic", display: "swap" });
 const ibmLatin = IBM_Plex_Sans({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-ibm-latin", display: "swap" });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(

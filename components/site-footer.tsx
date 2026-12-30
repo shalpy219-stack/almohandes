@@ -27,22 +27,22 @@ export async function SiteFooter() {
           <strong className="block text-sm font-extrabold text-slate-900 dark:text-white">المتجر</strong>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/subscriptions" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/subscriptions" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 الاشتراكات
               </Link>
             </li>
             <li>
-              <Link href="/bundles" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/bundles" className="inline-flex min-h-11 min-w-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0 sm:min-w-0">
                 الباقات
               </Link>
             </li>
             <li>
-              <Link href="/bundle-builder" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/bundle-builder" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 صمم باقتك
               </Link>
             </li>
             <li>
-              <Link href="/why-us" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/why-us" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 لماذا المهندس؟
               </Link>
             </li>
@@ -62,7 +62,7 @@ export async function SiteFooter() {
                 href={settings.whatsapp_url}
                 target="_blank"
                 rel="noreferrer"
-                className="keep-white inline-flex items-center gap-1.5 rounded-lg bg-[#16a34a] px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#15803d]"
+                className="keep-white inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#16a34a] px-3.5 text-xs font-extrabold text-white transition hover:bg-[#15803d]"
               >
                 <WhatsAppIcon className="size-4" /> واتساب
               </a>
@@ -72,7 +72,7 @@ export async function SiteFooter() {
                 href={settings.telegram_url}
                 target="_blank"
                 rel="noreferrer"
-                className="keep-white inline-flex items-center gap-1.5 rounded-lg bg-[#0284c7] px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#0369a1]"
+                className="keep-white inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#0284c7] px-3.5 text-xs font-extrabold text-white transition hover:bg-[#0369a1]"
               >
                 <TelegramIcon className="size-4" /> تليجرام
               </a>
@@ -97,17 +97,17 @@ export async function SiteFooter() {
           <strong className="block text-sm font-extrabold text-slate-900 dark:text-white">السياسات</strong>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/warranty" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/warranty" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 سياسة الضمان والاستبدال
               </Link>
             </li>
             <li>
-              <Link href="/terms" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/terms" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 الشروط والأحكام
               </Link>
             </li>
             <li>
-              <Link href="/privacy" className="text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]">
+              <Link href="/privacy" className="inline-flex min-h-11 items-center text-slate-700 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc] sm:min-h-0">
                 سياسة الخصوصية
               </Link>
             </li>
@@ -115,7 +115,7 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800">
+      <div className="border-t border-slate-200 pb-20 dark:border-slate-800 md:pb-0">
         <div className="site-container flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-slate-600 dark:text-slate-400">
           <p>© 2026 المهندس للاشتراكات الرقمية. جميع الحقوق محفوظة.</p>
           <p>متجر رقمي موثوق · دعم مباشر باللغة العربية</p>

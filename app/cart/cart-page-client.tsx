@@ -70,7 +70,7 @@ export function CartPageClient() {
                   type="button"
                   onClick={() => cart.removeItem(product.id)}
                   aria-label={`حذف ${product.name}`}
-                  className="grid size-8 cursor-pointer place-items-center rounded-md text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-500/15"
+                  className="grid size-11 cursor-pointer place-items-center rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-500/15 lg:size-8 lg:rounded-md"
                 >
                   <X className="size-4" />
                 </button>

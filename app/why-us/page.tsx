@@ -133,7 +133,7 @@ export default async function WhyUsPage() {
           </p>
           <Link
             href="/warranty"
-            className="mt-auto inline-flex w-fit items-center gap-1.5 pt-5 text-sm font-extrabold text-[#075fa9] hover:underline dark:text-[#7dd3fc]"
+            className="mt-auto inline-flex min-h-11 w-fit items-center gap-1.5 pt-4 text-sm font-extrabold text-[#075fa9] hover:underline dark:text-[#7dd3fc]"
           >
             اطلع على تفاصيل سياسة الضمان <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>

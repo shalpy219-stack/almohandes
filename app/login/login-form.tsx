@@ -203,12 +203,12 @@ export function LoginForm({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31] sm:p-7">
+    <div className="relative w-full max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31] sm:p-7">
       <button
         type="button"
         onClick={signInWithGoogle}
         disabled={loading}
-        className="mb-5 flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-extrabold text-slate-900 shadow-xs transition hover:border-[#075fa9] hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-white dark:text-slate-900"
+        className="mb-5 flex min-h-12 h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-extrabold text-slate-900 shadow-xs transition hover:border-[#075fa9] hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-white dark:text-slate-900"
       >
         {loading ? <LoaderCircle className="size-5 animate-spin text-slate-700" /> : <GoogleIcon />}
         المتابعة بحساب Google
@@ -230,7 +230,7 @@ export function LoginForm({
             setMethod("email");
             setMessage("");
           }}
-          className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm transition ${
+          className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm transition ${
             method === "email"
               ? "bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
               : "font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -246,7 +246,7 @@ export function LoginForm({
             setMethod("phone");
             setMessage("");
           }}
-          className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm transition ${
+          className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm transition ${
             method === "phone"
               ? "bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
               : "font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -349,7 +349,7 @@ export function LoginForm({
                 setOtp("");
                 setMessage("");
               }}
-              className="w-full cursor-pointer text-sm font-bold text-[#075fa9] hover:underline dark:text-[#7dd3fc]"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center text-sm font-bold text-[#075fa9] hover:underline dark:text-[#7dd3fc]"
             >
               تعديل رقم الهاتف
             </button>
@@ -369,7 +369,7 @@ export function LoginForm({
                   setEmailMode(value);
                   setMessage("");
                 }}
-                className={`min-h-10 cursor-pointer rounded-lg text-sm transition ${
+                className={`min-h-11 cursor-pointer rounded-lg text-sm transition ${
                   emailMode === value
                     ? "bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
                     : "font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -432,18 +432,18 @@ export function LoginForm({
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                  className="absolute left-0.5 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </span>
 
               {emailMode === "login" && (
-                <div className="mt-2 text-start">
+                <div className="mt-1 text-start">
                   <button
                     type="button"
                     onClick={() => setShowForgotHelp(true)}
-                    className="cursor-pointer text-xs font-bold text-[#075fa9] underline-offset-4 hover:underline dark:text-[#7dd3fc]"
+                    className="inline-flex min-h-11 cursor-pointer items-center px-1 text-xs font-bold text-[#075fa9] underline-offset-4 hover:underline dark:text-[#7dd3fc]"
                   >
                     نسيت كلمة المرور؟
                   </button>

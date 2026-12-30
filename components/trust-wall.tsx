@@ -47,7 +47,7 @@ export function TrustWall({ media, layout }: { media: TrustMedia[]; layout: "gri
               type="button"
               onClick={() => setOffset(Math.max(0, offset - 1))}
               aria-label="السابق"
-              className="grid size-10 place-items-center rounded-full border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-slate-800 dark:text-white"
+              className="grid size-11 place-items-center rounded-full border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-slate-800 dark:text-white"
             >
               <ChevronRight />
             </button>
@@ -55,7 +55,7 @@ export function TrustWall({ media, layout }: { media: TrustMedia[]; layout: "gri
               type="button"
               onClick={() => setOffset(Math.min(media.length - 3, offset + 1))}
               aria-label="التالي"
-              className="grid size-10 place-items-center rounded-full border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-slate-800 dark:text-white"
+              className="grid size-11 place-items-center rounded-full border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-slate-800 dark:text-white"
             >
               <ChevronLeft />
             </button>

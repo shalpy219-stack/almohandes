@@ -13,7 +13,7 @@ function normalize(value: string) {
   return value.trim().toLocaleLowerCase("ar");
 }
 
-export function InstantSearch({ products }: { products: Product[] }) {
+export function InstantSearch({ products, fullWidth = false }: { products: Product[]; fullWidth?: boolean }) {
   const { formatPrice } = useCurrency();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -42,29 +42,29 @@ export function InstantSearch({ products }: { products: Product[] }) {
 
   return (
     <div
-      className="commerce-search relative w-full max-w-sm"
+      className={`commerce-search relative w-full ${fullWidth ? "max-w-none" : "max-w-sm"}`}
       onFocus={() => setFocused(true)}
       onBlur={() => setTimeout(() => setFocused(false), 140)}
     >
-      <label className="relative flex rounded-xl border border-slate-300 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <label className="relative flex w-full rounded-xl border border-slate-300 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ابحث عن ChatGPT أو Canva أو Adobe..."
           aria-label="ابحث عن اشتراك"
-          className="h-9 min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
+          className="h-11 min-h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400 lg:h-9 lg:min-h-9"
         />
         <button
           type="button"
           aria-label="بحث"
-          className="keep-white grid size-9 shrink-0 place-items-center rounded-lg bg-[#075fa9] text-white transition hover:bg-[#0c79d8]"
+          className="keep-white grid size-11 shrink-0 place-items-center rounded-lg bg-[#075fa9] text-white transition hover:bg-[#0c79d8] lg:size-9"
         >
           <Search className="size-4" aria-hidden="true" />
         </button>
       </label>
 
       {focused && query.trim().length >= 2 && (
-        <div className="absolute inset-x-0 top-12 z-[70] overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="absolute inset-x-0 top-[calc(100%+0.375rem)] z-[70] overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
           {(results.length ? results : suggested).map((product) => (
             <Link
               key={product.id}

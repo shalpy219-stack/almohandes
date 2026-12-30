@@ -78,20 +78,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const showSalesCount = salesCount >= 10;
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen w-full max-w-full overflow-x-clip">
       <Navbar products={allProducts} />
 
-      <section className="site-container py-8 md:py-12">
+      <section className="w-full max-w-7xl mx-auto px-4 py-4 sm:px-6 md:py-10 lg:px-8 lg:py-12">
         <Link
           href="/subscriptions"
-          className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-600 transition hover:text-[#075fa9] dark:text-slate-300 dark:hover:text-[#7dd3fc]"
         >
-          <ArrowRight className="size-4" aria-hidden="true" /> العودة إلى الاشتراكات
+          <ArrowRight className="size-4 shrink-0" aria-hidden="true" /> العودة إلى الاشتراكات
         </Link>
 
-        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr]">
-          {/* Visual & price summary card */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0b1f31]">
+        {/* Responsive grid: compact mobile above-the-fold stack, preserved desktop 2-column layout */}
+        <div className="mt-3 grid grid-cols-1 items-start gap-4 lg:mt-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-8">
+          {/* Desktop Visual & Price Summary Column (hidden on < lg so mobile stays compact) */}
+          <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0b1f31] lg:block lg:col-start-1 lg:row-start-1">
             <div className="on-dark relative overflow-hidden bg-[linear-gradient(145deg,#0c2848_0%,#07162a_65%,#040c18_100%)] px-6 py-8">
               <div
                 aria-hidden="true"
@@ -161,23 +162,78 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </div>
 
-          {/* Product details, plan switcher, specs & actions */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31] sm:p-8">
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">
-              {product.name}
-            </h1>
-            <p className="mt-4 max-w-[65ch] text-base leading-7 text-slate-700 dark:text-slate-300">
+          {/* Main Details & Purchase Card: single H1, single PurchasePanel, compact mobile order */}
+          <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1f31] sm:p-6 lg:col-start-2 lg:row-start-1 lg:p-8">
+            {/* Header + Mobile Price Strip */}
+            <div className="flex min-w-0 items-center gap-3.5 lg:block">
+              {/* Compact mobile icon */}
+              <span className="size-16 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-[#07121f] lg:hidden">
+                {product.image_url ? (
+                  <img
+                    src={product.image_url}
+                    alt={`صورة اشتراك ${product.name}`}
+                    className="size-full object-contain p-1.5"
+                  />
+                ) : (
+                  <span className="grid size-full place-items-center [&>span]:size-full [&>span]:rounded-2xl [&>span]:border-0 [&>span]:shadow-none">
+                    <ProductMark category={product.category} name={product.name} />
+                  </span>
+                )}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <h1 className="text-xl font-black leading-snug text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
+                  {product.name}
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 lg:hidden">
+                  <span className="inline-flex items-center rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-extrabold text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
+                    {product.type} • {product.duration_label}
+                  </span>
+                  <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    {categoryLabels[product.category] ?? product.category}
+                  </span>
+                  {product.is_vip_membership && (
+                    <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200">
+                      عضوية VIP
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile high-contrast Price Strip immediately above CTAs */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 tabular-nums dark:border-slate-700 dark:bg-slate-900/70 lg:hidden">
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <CurrencyPrice
+                  value={product.price}
+                  className="text-2xl font-black text-[#075fa9] dark:text-amber-300"
+                />
+                {product.old_price && product.old_price > product.price ? (
+                  <CurrencyPrice
+                    value={product.old_price}
+                    className="text-sm font-semibold text-slate-500 line-through dark:text-slate-400"
+                  />
+                ) : null}
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                ضمان {product.warranty}
+              </span>
+            </div>
+
+            {/* Desktop description directly under H1 */}
+            <p className="order-5 mt-5 max-w-[65ch] text-sm leading-7 text-slate-700 dark:text-slate-300 sm:text-base lg:order-none lg:mt-4">
               {product.description}
             </p>
 
             {/* Sibling plan switcher */}
             {siblingPlans.length > 1 && (
-              <div className="mt-6">
-                <p className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                  <Layers3 className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              <div className="order-2 mt-4 lg:order-none lg:mt-6">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                  <Layers3 className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
                   اختر الخطة المناسبة ({siblingPlans.length} خيارات متاحة)
                 </p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
                   {siblingPlans.map((plan) => {
                     const active = plan.id === product.id;
                     return (
@@ -185,21 +241,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
                         key={plan.id}
                         href={`/products/${encodeURIComponent(plan.slug)}`}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 transition ${
+                        className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border p-3 transition sm:p-3.5 ${
                           active
                             ? "border-[#075fa9] bg-sky-50 text-slate-900 ring-1 ring-[#075fa9] dark:border-[#38bdf8] dark:bg-sky-950/60 dark:text-white dark:ring-[#38bdf8]"
                             : "border-slate-200 bg-slate-50 text-slate-800 hover:border-[#075fa9]/60 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:border-sky-400/50"
                         }`}
                       >
                         <span className="min-w-0">
-                          <strong className="block text-sm font-extrabold">{plan.type}</strong>
-                          <small className="block text-xs text-slate-600 dark:text-slate-300">
+                          <strong className="block truncate text-sm font-extrabold">{plan.type}</strong>
+                          <small className="block truncate text-xs text-slate-600 dark:text-slate-300">
                             {plan.duration_label}
                           </small>
                         </span>
                         <CurrencyPrice
                           value={plan.price}
-                          className="shrink-0 text-sm font-black text-[#075fa9] dark:text-[#7dd3fc]"
+                          className="shrink-0 whitespace-nowrap text-sm font-black text-[#075fa9] dark:text-[#7dd3fc]"
                         />
                       </Link>
                     );
@@ -208,52 +264,58 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
 
+            {/* Primary CTAs — high above the fold on mobile, below specs on desktop */}
+            <div className="order-3 lg:order-5">
+              <PurchasePanel product={product} cashNumber={cashNumber} />
+            </div>
+
             {/* Specs grid */}
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+            <div className="order-4 mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:order-4 lg:mt-6">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-4">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                  <CalendarDays className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+                  <CalendarDays className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
                   مدة الاشتراك
                 </p>
-                <p className="mt-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                <p className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
                   {product.duration_label}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-4">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                  <UserCheck className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+                  <UserCheck className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
                   نوع الحساب
                 </p>
-                <p className="mt-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                <p className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
                   {product.type}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-4">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                  <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <ShieldCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   الضمان
                 </p>
-                <p className="mt-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                <p className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
                   {product.warranty}
                 </p>
               </div>
             </div>
 
-            <PurchasePanel product={product} cashNumber={cashNumber} />
-
-            <p className="mt-5 flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-              <Headphones className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
-              دعم مباشر من فريق المهندس يومياً من 10 صباحاً حتى 2 فجراً بتوقيت القاهرة.
+            <p className="order-6 mt-5 flex items-start gap-2 text-xs font-medium leading-5 text-slate-600 dark:text-slate-300">
+              <Headphones className="mt-0.5 size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              <span>
+                تفعيل خلال 15–30 دقيقة · دعم مباشر يومياً من 10 صباحاً حتى 2 فجراً بتوقيت القاهرة.
+                {showSalesCount ? ` (${salesCount.toLocaleString("ar-EG")} عملية شراء)` : ""}
+              </span>
             </p>
           </div>
         </div>
 
         {/* Below-the-fold trust sections */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-3">
           {/* How activation works */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0b1f31]">
+          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1f31] sm:p-6">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">كيف يتم التفعيل؟</h2>
             <ol className="mt-4 space-y-3 text-sm leading-6 text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-3">
@@ -278,7 +340,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </section>
 
           {/* What's included */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0b1f31]">
+          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1f31] sm:p-6">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">ماذا يشمل الاشتراك؟</h2>
             <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-2.5">
@@ -301,9 +363,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </section>
 
           {/* Warranty details */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0b1f31]">
+          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1f31] sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-              <BadgeCheck className="size-5 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              <BadgeCheck className="size-5 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
               تفاصيل الضمان
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-300">
@@ -313,7 +375,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link
                 href="/warranty"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 px-4 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 قراءة سياسة الضمان
               </Link>
@@ -321,7 +383,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 href={settings.whatsapp_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
               >
                 استفسر عبر واتساب
               </a>

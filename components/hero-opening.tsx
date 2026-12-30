@@ -295,7 +295,7 @@ export function HeroOpening({ products, offers }: { products: Product[]; offers:
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="ابحث عن ChatGPT أو Canva أو Adobe..."
+              placeholder="ابحث عن ChatGPT أو Canva أو Adobe"
               aria-label="ابحث عن اشتراك"
             />
             {focused && needle.length >= 2 && (

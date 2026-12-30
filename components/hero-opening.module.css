@@ -77,4 +77,19 @@
   .tileFace svg{width:28px;height:28px}
   .hud{top:calc(100% + 9px);right:auto!important;left:50%!important;min-width:158px;max-width:205px;transform:translate3d(-50%,-4px,0)}
   .tile:hover .hud,.tile:focus .hud,.tile:focus-visible .hud{transform:translate3d(-50%,0,0)}
+  .dockControls button{width:44px;height:44px}
+}
+@media(max-width:639px){
+  .shell{padding:10px 12px 12px;max-width:100%;overflow:hidden}
+  .hero{min-height:390px;padding:34px 14px 28px;border-radius:20px;gap:18px;width:100%;max-width:100%}
+  .stream{display:none!important}
+  .command{width:100%;margin-top:0}
+  .eyebrow{margin:0 0 10px;font-size:.78rem}
+  .command h1{font-size:clamp(1.875rem,8.8vw,2.35rem);line-height:1.22}
+  .command h1 .headlineFirst,.command h1 .headlineSecond{white-space:normal}
+  .searchWrap{width:100%;height:54px;padding:4px 5px 4px 8px;gap:8px;margin-top:18px;border-radius:12px}
+  .searchButton{width:44px;height:44px;border-radius:9px}
+  .searchWrap input{min-width:0;min-height:44px;font-size:.875rem}
+  .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .primary,.secondary{width:100%;min-height:44px;padding:0 10px;font-size:.8125rem;gap:6px;white-space:nowrap}
 }

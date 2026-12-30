@@ -4,6 +4,7 @@ type BrandLogoProps = {
   href?: string;
   tone?: "auto" | "dark" | "light";
   compactMobile?: boolean;
+  hideSubtitleOnMobile?: boolean;
   className?: string;
   ariaLabel?: string;
 };
@@ -16,6 +17,7 @@ export function BrandLogo({
   href = "/",
   tone = "auto",
   compactMobile = false,
+  hideSubtitleOnMobile = false,
   className = "",
   ariaLabel = "المهندس - الرئيسية",
 }: BrandLogoProps) {
@@ -33,8 +35,8 @@ export function BrandLogo({
         : "text-[#075fa9] dark:text-[#68c4ff]";
 
   const content = (
-    <span className={`brand-logo inline-flex items-center gap-2.5 ${className}`}>
-      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#0c79d8]/35 bg-[#020814] shadow-sm sm:size-11">
+    <span className={`brand-logo inline-flex items-center gap-2 sm:gap-2.5 ${className}`}>
+      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#0c79d8]/35 bg-[#020814] shadow-sm sm:size-11">
         <img
           src="/brand-logo.png"
           alt=""
@@ -45,11 +47,13 @@ export function BrandLogo({
       </span>
       <span className={compactMobile ? "hidden sm:block" : "block"}>
         <strong
-          className={`block font-[var(--font-display)] text-base font-extrabold leading-tight sm:text-lg ${titleClass}`}
+          className={`block whitespace-nowrap font-[var(--font-display)] text-[15px] font-extrabold leading-tight sm:text-lg ${titleClass}`}
         >
           المهندس
         </strong>
-        <small className={`mt-0.5 block text-[11px] font-bold leading-none ${subClass}`}>
+        <small
+          className={`mt-0.5 text-[11px] font-bold leading-none ${hideSubtitleOnMobile ? "hidden sm:block" : "block"} ${subClass}`}
+        >
           للاشتراكات الرقمية
         </small>
       </span>
@@ -59,7 +63,11 @@ export function BrandLogo({
   if (!href) return content;
 
   return (
-    <Link href={href} className="group inline-flex items-center transition-opacity hover:opacity-90" aria-label={ariaLabel}>
+    <Link
+      href={href}
+      className="group inline-flex min-h-11 shrink-0 items-center transition-opacity hover:opacity-90"
+      aria-label={ariaLabel}
+    >
       {content}
     </Link>
   );

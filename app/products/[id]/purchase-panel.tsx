@@ -95,12 +95,12 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
   }
 
   return (
-    <div className="mt-7 w-full space-y-3">
+    <div className="mt-4 w-full space-y-2.5 lg:mt-7 lg:space-y-3">
       {/* Primary CTA */}
       <button
         type="button"
         onClick={handleAddToCart}
-        className="keep-white flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-6 text-base font-extrabold text-white shadow-sm transition hover:bg-[#0c79d8]"
+        className="keep-white flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-5 text-base font-extrabold text-white shadow-sm transition hover:bg-[#0c79d8]"
       >
         {added ? <Check className="size-5" aria-hidden="true" /> : <ShoppingCart className="size-5" aria-hidden="true" />}
         {added ? "تمت الإضافة إلى السلة ✓" : "أضف إلى السلة"}
@@ -112,44 +112,44 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#075fa9] bg-sky-50 px-6 text-sm font-extrabold text-[#075fa9] transition hover:bg-sky-100 dark:border-[#38bdf8] dark:bg-sky-950/50 dark:text-[#7dd3fc] dark:hover:bg-sky-900/50"
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#075fa9] bg-sky-50 px-5 text-sm font-extrabold text-[#075fa9] transition hover:bg-sky-100 dark:border-[#38bdf8] dark:bg-sky-950/50 dark:text-[#7dd3fc] dark:hover:bg-sky-900/50"
           >
-            <Send className="size-4" aria-hidden="true" />
-            شراء فوري عبر فودافون كاش
+            <Send className="size-4 shrink-0" aria-hidden="true" />
+            شراء عبر فودافون كاش
           </button>
 
-          {/* Utility row */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {/* Compact 2-col row on mobile for Wallet + Bundle, full-width Wishlist below; 3-col on sm+ */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <button
               type="button"
               onClick={payFromWallet}
               disabled={loading}
-              className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
+              className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
             >
-              {loading ? <LoaderCircle className="size-4 animate-spin" /> : <CircleDollarSign className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />}
-              الدفع من المحفظة
+              {loading ? <LoaderCircle className="size-4 animate-spin" /> : <CircleDollarSign className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />}
+              <span className="truncate">الدفع من المحفظة</span>
             </button>
 
             <Link
               href="/bundle-builder"
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-extrabold text-slate-800 transition hover:border-[#075fa9] hover:text-[#075fa9] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400"
             >
-              <Boxes className="size-4 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
-              أضفه إلى باقة
+              <Boxes className="size-4 shrink-0 text-[#075fa9] dark:text-[#68c4ff]" aria-hidden="true" />
+              <span className="truncate">أضفه إلى باقة</span>
             </Link>
 
             <button
               type="button"
               onClick={() => wishlist.toggle(product.id)}
               aria-pressed={isSaved}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition ${
+              className={`col-span-2 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition sm:col-span-1 ${
                 isSaved
                   ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/50 dark:bg-rose-500/15 dark:text-rose-200"
                   : "border-slate-300 bg-white text-slate-800 hover:border-rose-300 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-rose-500/40 dark:hover:text-rose-200"
               }`}
             >
-              <Heart className="size-4" fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
-              {isSaved ? "في المفضلة" : "المفضلة"}
+              <Heart className="size-4 shrink-0" fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+              {isSaved ? "في المفضلة" : "حفظ في المفضلة"}
             </button>
           </div>
         </>
@@ -239,7 +239,7 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
             <button
               type="submit"
               disabled={loading}
-              className="keep-white inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8] disabled:opacity-60"
+              className="keep-white inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8] disabled:opacity-60"
             >
               {loading ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
               إرسال للتأكيد
@@ -247,7 +247,7 @@ export function PurchasePanel({ product, cashNumber }: { product: Product; cashN
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
             >
               إلغاء
             </button>

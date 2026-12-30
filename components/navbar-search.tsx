@@ -37,3 +37,15 @@ export function NavbarSearch({ products }: { products: Product[] }) {
     </div>
   );
 }
+
+export function MobileNavbarSearch({ products }: { products: Product[] }) {
+  const pathname = usePathname();
+  // On "/", omit Row 2 completely so there is no blank bar above the hero on mobile.
+  if (pathname === "/") return null;
+
+  return (
+    <div className="w-full px-3 pb-2.5 lg:hidden">
+      <InstantSearch products={products} fullWidth />
+    </div>
+  );
+}

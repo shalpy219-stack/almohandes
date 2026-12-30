@@ -115,7 +115,7 @@ export function ReadyBundles({
   const cleanPhone = (phone || "201029503746").replace(/\D/g, "");
 
   return (
-    <section id="bundles" className="tabular-nums py-10 md:py-12">
+    <section id="bundles" className="tabular-nums py-5 sm:py-10 md:py-12">
       <div className="site-container">
         {!hideHeader && (
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -192,12 +192,12 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
   const savings = Math.max(0, bundle.oldPrice - bundle.price);
 
   return (
-    <article className="bundle-card flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 text-right shadow-sm transition hover:-translate-y-0.5 hover:border-[#075fa9]/50 dark:border-slate-800 dark:bg-[#0b1f31]">
+    <article className="bundle-card flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-sm transition hover:-translate-y-0.5 hover:border-[#075fa9]/50 dark:border-slate-800 dark:bg-[#0b1f31] sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <span className="grid size-11 place-items-center rounded-xl border border-sky-200 bg-sky-50 text-[#075fa9] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-[#68c4ff]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-sky-200 bg-sky-50 text-[#075fa9] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-[#68c4ff]">
           <Boxes className="size-5" aria-hidden="true" />
         </span>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {bundle.plans.length > 0 && (
             <span className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-extrabold text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
               {bundle.plans.length} خدمات
@@ -211,15 +211,17 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
         </div>
       </div>
 
-      <h3 className="mt-4 text-xl font-black text-slate-900 dark:text-white">{bundle.name}</h3>
-      <p className="mt-2 min-h-11 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <h3 className="mt-3.5 text-lg font-black text-slate-900 dark:text-white sm:mt-4 sm:text-xl">
+        {bundle.name}
+      </h3>
+      <p className="mt-1.5 min-h-10 text-sm leading-6 text-slate-600 dark:text-slate-300 sm:mt-2 sm:min-h-11">
         {bundle.description}
       </p>
 
       {bundle.plans.length > 0 && (
-        <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3.5 dark:border-slate-800 sm:mt-5 sm:pt-4">
           {bundle.plans.map((plan) => (
-            <div key={plan.id} className="flex items-center gap-3 text-sm text-slate-800 dark:text-slate-200">
+            <div key={plan.id} className="flex min-w-0 items-center gap-2.5 text-sm text-slate-800 dark:text-slate-200 sm:gap-3">
               <ProductMark category={plan.category} name={plan.name} />
               <div className="min-w-0 flex-1">
                 <strong className="block truncate font-bold text-slate-900 dark:text-white">
@@ -239,10 +241,13 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
         </div>
       )}
 
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
-        <div>
+      <div className="mt-auto flex w-full flex-col gap-3 border-t border-slate-200 pt-4 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between sm:pt-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 sm:block">
+          <p className="text-2xl font-black text-slate-900 dark:text-amber-300">
+            {formatPrice(bundle.price)}
+          </p>
           {savings > 0 && (
-            <div className="mb-1 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:mt-1">
               <span className="text-xs font-semibold text-slate-500 line-through dark:text-slate-400">
                 {formatPrice(bundle.oldPrice)}
               </span>
@@ -251,18 +256,15 @@ function BundleCard({ bundle, href }: { bundle: BundleView; href: string }) {
               </span>
             </div>
           )}
-          <p className="text-2xl font-black text-slate-900 dark:text-amber-300">
-            {formatPrice(bundle.price)}
-          </p>
         </div>
 
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="keep-white inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8]"
+          className="keep-white inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#075fa9] px-5 text-sm font-extrabold text-white transition hover:bg-[#0c79d8] sm:min-h-11 sm:w-auto"
         >
-          اطلب الباقة <Send className="size-4" aria-hidden="true" />
+          اطلب الباقة <Send className="size-4 shrink-0" aria-hidden="true" />
         </a>
       </div>
     </article>
