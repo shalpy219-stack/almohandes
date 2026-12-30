@@ -71,6 +71,35 @@ function buildSuggestedBundles(products: Product[]): BundleView[] {
     .filter((bundle) => bundle.plans.length >= 2);
 }
 
+function resolveManagedBundlePlans(description: string, catalog: Product[]): Product[] {
+  const tokens = description
+    .split(/\s*\+\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (tokens.length < 2) return [];
+
+  const matched: Product[] = [];
+  const usedIds = new Set<string>();
+
+  for (const token of tokens) {
+    const normalizedToken = token.toLowerCase();
+    const key = getServiceKey(token);
+    const exact = catalog.find(
+      (p) => !usedIds.has(p.id) && p.name.trim().toLowerCase() === normalizedToken,
+    );
+    const byKey = catalog
+      .filter((p) => !usedIds.has(p.id) && getServiceKey(p.name, p.category) === key)
+      .sort((a, b) => a.price - b.price)[0];
+    const picked = exact ?? byKey;
+    if (picked) {
+      usedIds.add(picked.id);
+      matched.push(picked);
+    }
+  }
+
+  return matched;
+}
+
 export function ReadyBundles({
   products,
   phone,
@@ -80,6 +109,7 @@ export function ReadyBundles({
   phone: string;
   hideHeader?: boolean;
 }) {
+  const catalog = products.filter((product) => !product.is_vip_membership && product.category !== "Bundles");
   const managedBundles = products.filter((product) => product.category === "Bundles");
   const bundles = buildSuggestedBundles(products);
   const cleanPhone = (phone || "201029503746").replace(/\D/g, "");
@@ -104,15 +134,28 @@ export function ReadyBundles({
 
         <div className="grid gap-5 lg:grid-cols-3">
           {managedBundles.map((bundle) => {
-            const message = encodeURIComponent(`مرحبًا، أرغب في طلب ${bundle.name} بسعر ${bundle.price} جنيه`);
+            const plans = resolveManagedBundlePlans(bundle.description, catalog);
+            const cleanDescription =
+              plans.length >= 2 && bundle.description.includes("+")
+                ? "مجموعة اشتراكات متناسقة بسعر أوفر من الشراء الفردي."
+                : bundle.description;
+            const message = encodeURIComponent(
+              plans.length >= 2
+                ? [
+                    `مرحبًا، أرغب في طلب ${bundle.name}:`,
+                    ...plans.map((plan) => `- ${plan.name} (${plan.type} · ${plan.duration_label})`),
+                    `السعر: ${bundle.price} جنيه`,
+                  ].join("\n")
+                : `مرحبًا، أرغب في طلب ${bundle.name} بسعر ${bundle.price} جنيه`,
+            );
             return (
               <BundleCard
                 key={bundle.id}
                 bundle={{
                   id: bundle.id,
                   name: bundle.name,
-                  description: bundle.description,
-                  plans: [],
+                  description: cleanDescription,
+                  plans,
                   price: bundle.price,
                   oldPrice: bundle.old_price ?? bundle.price,
                   badge: bundle.type,
